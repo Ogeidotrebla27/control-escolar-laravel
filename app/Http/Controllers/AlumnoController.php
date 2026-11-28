@@ -80,85 +80,75 @@ class AlumnoController extends Controller
     /**
      * Guardar nuevo alumno
      */
-public function store(Request $request)
-{
-    // 🔥 DIAGNÓSTICO TEMPORAL
-    
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nombre' => 'required|string|max:255',
+            'apellidos' => 'required|string|max:255',
+            'curp' => 'required|string|size:18|unique:alumnos,curp',
+            'fecha_nacimiento' => 'required|date',
+            'grado' => 'required|string|max:10',
+            'grupo' => 'required|string|max:10',
+            'fecha_inscripcion' => 'required|date',
+            'estatus' => 'required|in:Regular,Irregular',
+            'estatus_documentos' => 'required|in:Completo,Incompleto',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'pdf_documentos' => 'nullable|file|mimes:pdf|max:5120',
+        ]);
 
-    $request->validate([
-        'nombre' => 'required|string|max:255',
-        'apellidos' => 'required|string|max:255',
-        'curp' => 'required|string|size:18|unique:alumnos,curp',
-        'fecha_nacimiento' => 'required|date',
-        'grado' => 'required|string|max:10',
-        'grupo' => 'required|string|max:10',
-        'fecha_inscripcion' => 'required|date',
-        'estatus' => 'required|in:Regular,Irregular',
-        'estatus_documentos' => 'required|in:Completo,Incompleto',
-        'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        'pdf_documentos' => 'nullable|file|mimes:pdf|max:5120',
-    ]);
+        $data = $request->except(['tutores']);
 
-    $data = $request->except(['tutores']);
+        // Generar matrícula automática
+        $anio = date('Y');
+        $ultimoAlumno = Alumno::whereYear('created_at', $anio)->orderBy('id', 'desc')->first();
+        
+        if ($ultimoAlumno && $ultimoAlumno->matricula) {
+            $ultimoConsecutivo = intval(substr($ultimoAlumno->matricula, 4));
+            $nuevoConsecutivo = $ultimoConsecutivo + 1;
+        } else {
+            $nuevoConsecutivo = 1;
+        }
+        
+        $data['matricula'] = $anio . str_pad($nuevoConsecutivo, 4, '0', STR_PAD_LEFT);
 
-    // Generar matrícula automática
-    $anio = date('Y');
-    $ultimoAlumno = Alumno::whereYear('created_at', $anio)->orderBy('id', 'desc')->first();
-    
-    if ($ultimoAlumno && $ultimoAlumno->matricula) {
-        $ultimoConsecutivo = intval(substr($ultimoAlumno->matricula, 4));
-        $nuevoConsecutivo = $ultimoConsecutivo + 1;
-    } else {
-        $nuevoConsecutivo = 1;
-    }
-    
-    $data['matricula'] = $anio . str_pad($nuevoConsecutivo, 4, '0', STR_PAD_LEFT);
+        // Guardar foto
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $nombreArchivo = 'foto_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/alumnos/fotos'), $nombreArchivo);
+            $data['foto'] = 'uploads/alumnos/fotos/' . $nombreArchivo;
+        }
 
-    // Guardar foto
-    if ($request->hasFile('foto')) {
-        $file = $request->file('foto');
-        $nombreArchivo = 'foto_' . time() . '.' . $file->getClientOriginalExtension();
-        $file->move(public_path('uploads/alumnos/fotos'), $nombreArchivo);
-        $data['foto'] = 'uploads/alumnos/fotos/' . $nombreArchivo;
-    }
+        // Guardar PDF de documentos
+        if ($request->hasFile('pdf_documentos')) {
+            $file = $request->file('pdf_documentos');
+            $nombreArchivo = 'documentos_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/alumnos/documentos'), $nombreArchivo);
+            $data['pdf_documentos'] = 'uploads/alumnos/documentos/' . $nombreArchivo;
+        }
 
-    // Guardar PDF de documentos
-    if ($request->hasFile('pdf_documentos')) {
-        $file = $request->file('pdf_documentos');
-        $nombreArchivo = 'documentos_' . time() . '.' . $file->getClientOriginalExtension();
-        $file->move(public_path('uploads/alumnos/documentos'), $nombreArchivo);
-        $data['pdf_documentos'] = 'uploads/alumnos/documentos/' . $nombreArchivo;
-    }
+        $data['user_id'] = auth()->id();
 
-    $data['user_id'] = auth()->id();
+        $alumno = Alumno::create($data);
 
-    // Capitalizar datos
-$data['nombre'] = ucwords(strtolower($data['nombre']));
-$data['apellidos'] = ucwords(strtolower($data['apellidos']));
-if (isset($data['lugar_nacimiento'])) {
-    $data['lugar_nacimiento'] = ucwords(strtolower($data['lugar_nacimiento']));
-}
-if (isset($data['observaciones'])) {
-    $data['observaciones'] = ucfirst(strtolower($data['observaciones']));
-}
-if (isset($data['alergias'])) {
-    $data['alergias'] = ucfirst(strtolower($data['alergias']));
-}
-if (isset($data['enfermedades_cronicas'])) {
-    $data['enfermedades_cronicas'] = ucfirst(strtolower($data['enfermedades_cronicas']));
-}
-if (isset($data['medicamentos'])) {
-    $data['medicamentos'] = ucfirst(strtolower($data['medicamentos']));
-}
-if (isset($data['contacto_emergencia_nombre'])) {
-    $data['contacto_emergencia_nombre'] = ucwords(strtolower($data['contacto_emergencia_nombre']));
-}
+        // Sincronizar tutores si vienen en la petición
+        if ($request->has('tutores')) {
+            $tutoresData = [];
+            foreach ($request->tutores as $tutorId => $tutorData) {
+                if (isset($tutorData['seleccionado']) && $tutorData['seleccionado'] == 1) {
+                    $tutoresData[$tutorId] = [
+                        'tipo_relacion' => $tutorData['tipo_relacion'] ?? 'Tutor',
+                        'es_responsable' => isset($tutorData['es_responsable']) ? 1 : 0,
+                        'vive_con_alumno' => isset($tutorData['vive_con_alumno']) ? 1 : 0,
+                    ];
+                }
+            }
+            $alumno->tutores()->sync($tutoresData);
+        }
 
-    Alumno::create($data);
-
-    return redirect()->route('alumnos.index')
-                     ->with('success', 'Alumno creado correctamente.');
-}    /**
+        return redirect()->route('alumnos.index')
+                         ->with('success', 'Alumno creado correctamente.');
+    }    /**
      * Mostrar un alumno específico
      */
     public function show($id)
