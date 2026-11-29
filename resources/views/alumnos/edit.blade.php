@@ -192,7 +192,12 @@
                             <div class="bg-gray-50 rounded-lg p-4">
                                 <div class="mb-4 relative">
                                     <label class="block text-sm font-semibold text-gray-700 mb-1">Buscar y agregar tutor</label>
-                                    <input type="text" x-model="busqueda" @input.debounce.300ms="buscar()" placeholder="Escribe el nombre o apellido del tutor..." class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <div class="flex gap-2">
+                                        <input type="text" x-model="busqueda" @input.debounce.300ms="buscar()" placeholder="Escribe el nombre o apellido del tutor..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2">
+                                        <button type="button" @click="abrirModalNuevoTutor()" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition whitespace-nowrap" title="Crear tutor nuevo">
+                                            ➕ Nuevo
+                                        </button>
+                                    </div>
                                     
                                     <ul x-show="resultados.length > 0" class="absolute z-10 w-full bg-white border border-gray-300 rounded-lg mt-1 shadow-lg max-h-60 overflow-y-auto" style="display: none;">
                                         <template x-for="tutor in resultados" :key="tutor.id">
@@ -241,6 +246,47 @@
                                     <p x-show="seleccionados.length === 0" class="text-sm text-gray-500 italic">No hay tutores asignados.</p>
                                 </div>
                             </div>
+
+                            <!-- Modal Crear Tutor Nuevo -->
+                            <div x-show="modalNuevoTutor" x-transition.opacity class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+                                <div x-show="modalNuevoTutor" class="fixed inset-0 bg-black bg-opacity-50" @click="cerrarModalNuevoTutor()" aria-hidden="true"></div>
+                                <div class="relative z-10 flex min-h-full items-center justify-center p-4">
+                                    <div x-show="modalNuevoTutor" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-white rounded-lg shadow-xl max-w-md w-full" role="dialog" aria-modal="true" aria-labelledby="modal-tutor-title">
+                                        <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                                            <h3 id="modal-tutor-title" class="text-lg font-semibold text-gray-800">➕ Crear Tutor Nuevo</h3>
+                                            <button type="button" @click="cerrarModalNuevoTutor()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+                                        </div>
+                                        <div @keydown.enter.prevent="guardarNuevoTutor()" class="p-4 space-y-4">
+                                            <div>
+                                                <label class="block text-sm font-semibold text-gray-700 mb-1">Nombre(s) *</label>
+                                                <input type="text" x-model="nuevoTutor.nombre" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-semibold text-gray-700 mb-1">Apellidos *</label>
+                                                <input type="text" x-model="nuevoTutor.apellidos" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-semibold text-gray-700 mb-1">CURP *</label>
+                                                <input type="text" x-model="nuevoTutor.curp" maxlength="18" class="w-full border border-gray-300 rounded-lg px-4 py-2 font-mono">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-semibold text-gray-700 mb-1">Teléfono</label>
+                                                <input type="text" x-model="nuevoTutor.telefono" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-semibold text-gray-700 mb-1">Correo Electrónico</label>
+                                                <input type="email" x-model="nuevoTutor.email" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                            </div>
+                                            <div x-show="guardandoTutor" class="text-center text-blue-600 text-sm">Guardando...</div>
+                                            <div x-show="errorTutor" class="text-center text-red-600 text-sm" x-text="errorTutor"></div>
+                                            <div class="flex gap-2 pt-2 justify-end">
+                                                <button type="button" @click="cerrarModalNuevoTutor()" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-lg">Cancelar</button>
+                                                <button type="button" @click="guardarNuevoTutor()" :disabled="guardandoTutor" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg">Guardar Tutor</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- OBSERVACIONES -->
@@ -258,9 +304,9 @@
                             </a>
                         </div>
                     </form>
-                </div>
             </div>
         </div>
+    </div>
     </div>
 
     <!-- Scripts al final del body -->
@@ -271,6 +317,10 @@
                 busqueda: '',
                 resultados: [],
                 seleccionados: {{ Js::from($tutoresVinculados) }},
+                modalNuevoTutor: false,
+                nuevoTutor: { nombre: '', apellidos: '', curp: '', telefono: '', email: '' },
+                guardandoTutor: false,
+                errorTutor: '',
                 
                 async buscar() {
                     if (this.busqueda.length < 2) {
@@ -278,7 +328,7 @@
                         return;
                     }
                     try {
-                        const response = await fetch(`/alumnos/buscar-tutores?q=${this.busqueda}`);
+                        const response = await fetch(`/alumnos/buscar-tutores?q=${encodeURIComponent(this.busqueda)}`);
                         this.resultados = await response.json();
                     } catch (error) {
                         console.error('Error buscando tutores:', error);
@@ -298,6 +348,83 @@
 
                 removerTutor(id) {
                     this.seleccionados = this.seleccionados.filter(t => t.id !== id);
+                },
+
+                abrirModalNuevoTutor() {
+                    this.nuevoTutor = { nombre: '', apellidos: '', curp: '', telefono: '', email: '' };
+                    this.errorTutor = '';
+                    this.modalNuevoTutor = true;
+                    // Focus en el primer input al abrir
+                    this.$nextTick(() => {
+                        const input = document.querySelector('[x-model="nuevoTutor.nombre"]');
+                        if (input) input.focus();
+                    });
+                },
+
+                cerrarModalNuevoTutor() {
+                    this.modalNuevoTutor = false;
+                    this.nuevoTutor = { nombre: '', apellidos: '', curp: '', telefono: '', email: '' };
+                    this.errorTutor = '';
+                },
+
+                async guardarNuevoTutor() {
+                    // Validación básica
+                    if (!this.nuevoTutor.nombre.trim() || !this.nuevoTutor.apellidos.trim() || !this.nuevoTutor.curp.trim()) {
+                        this.errorTutor = 'Nombre, apellidos y CURP son obligatorios';
+                        return;
+                    }
+                    if (this.nuevoTutor.curp.length !== 18) {
+                        this.errorTutor = 'El CURP debe tener 18 caracteres';
+                        return;
+                    }
+
+                    this.guardandoTutor = true;
+                    this.errorTutor = '';
+
+                    try {
+                        const response = await fetch('/tutores', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify(this.nuevoTutor)
+                        });
+
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            // Manejar errores de validación de Laravel
+                            if (data.errors) {
+                                const mensajes = Object.values(data.errors).flat().join(', ');
+                                this.errorTutor = mensajes;
+                            } else {
+                                this.errorTutor = data.message || 'Error al crear el tutor';
+                            }
+                            return;
+                        }
+
+                        // Éxito: agregar el tutor a la lista de seleccionados
+                        const tutor = data.tutor || data;
+                        this.agregarTutor({
+                            id: tutor.id,
+                            nombre: tutor.nombre,
+                            apellidos: tutor.apellidos,
+                            curp: tutor.curp,
+                            pivot_tipo: 'Tutor',
+                            pivot_responsable: 0,
+                            pivot_vive: 1
+                        });
+
+                        this.cerrarModalNuevoTutor();
+
+                    } catch (error) {
+                        console.error('Error guardando tutor:', error);
+                        this.errorTutor = 'Error de conexión. Intente nuevamente.';
+                    } finally {
+                        this.guardandoTutor = false;
+                    }
                 }
             }));
         });

@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Alumno;
 use App\Models\Tutor;
+use App\Models\Bitacora;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AlumnoController extends Controller
 {
@@ -130,6 +132,16 @@ class AlumnoController extends Controller
         $data['user_id'] = auth()->id();
 
         $alumno = Alumno::create($data);
+
+        // 🔥 AUTO-CREAR BITÁCORA DE INSCRIPCIÓN
+        Bitacora::create([
+            'entidad_id'      => $alumno->id,
+            'entidad_type'    => Alumno::class,
+            'categoria'       => 'inscripcion',
+            'descripcion'     => "Alumno inscrito en {$alumno->grado}°\"{$alumno->grupo}\" con matrícula {$alumno->matricula}. Fecha de inscripción: {$alumno->fecha_inscripcion}.",
+            'user_id'         => auth()->id(),
+            'notificar_padres' => false,
+        ]);
 
         // Sincronizar tutores si vienen en la petición
         if ($request->has('tutores')) {
@@ -258,25 +270,41 @@ class AlumnoController extends Controller
         return view('alumnos.print', compact('alumno', 'tipo'));
     }
 /**
- * Buscar tutores para el autocompletado (AJAX)
- */
-public function buscarTutores(Request $request)
-{
-    $search = $request->input('q');
-    
-    if (empty($search)) {
-        return response()->json([]);
+     * Buscar tutores para el autocompletado (AJAX)
+     * Busca por palabras: divide el query en tokens y busca cada uno en nombre, apellidos y CURP
+     */
+    public function buscarTutores(Request $request)
+    {
+        $search = $request->input('q');
+        
+        if (empty($search)) {
+            return response()->json([]);
+        }
+
+        // Dividir en palabras y limpiar
+        $palabras = array_filter(array_map('trim', explode(' ', $search)));
+        
+        if (empty($palabras)) {
+            return response()->json([]);
+        }
+
+        $query = Tutor::query();
+        
+        // Para cada palabra, buscar en los tres campos (OR entre campos, AND entre palabras)
+        foreach ($palabras as $palabra) {
+            $query->where(function($q) use ($palabra) {
+                $q->where('nombre', 'LIKE', "%{$palabra}%")
+                  ->orWhere('apellidos', 'LIKE', "%{$palabra}%")
+                  ->orWhere('curp', 'LIKE', "%{$palabra}%");
+            });
+        }
+
+        $tutores = $query->orderBy('apellidos')
+                         ->take(10)
+                         ->get();
+
+        return response()->json($tutores);
     }
-
-    $tutores = Tutor::where('nombre', 'LIKE', "%{$search}%")
-                    ->orWhere('apellidos', 'LIKE', "%{$search}%")
-                    ->orWhere('curp', 'LIKE', "%{$search}%")
-                    ->orderBy('apellidos')
-                    ->take(10) // Solo traemos los primeros 10 resultados para que sea rápido
-                    ->get();
-
-    return response()->json($tutores);
-}
     /**
      * Buscar alumnos para autocompletado (AJAX)
      */
@@ -296,5 +324,21 @@ public function buscarTutores(Request $request)
                         ->get();
 
         return response()->json($alumnos);
+    }
+
+    /**
+     * Generar comprobante de inscripción en PDF (2 tantos en hoja carta)
+     */
+    public function comprobante($id)
+    {
+        $alumno = Alumno::with(['tutores', 'user', 'bitacoras.user'])->findOrFail($id);
+        $config = \App\Models\Configuracion::first();
+        $tipo = 'completa'; // 'completa' | 'historial'
+        
+        
+        $pdf = Pdf::loadView('alumnos.comprobante', compact('alumno', 'config', 'tipo'))
+                  ->setPaper('letter', 'landscape');
+        
+        return $pdf->stream("comprobante-inscripcion-{$alumno->matricula}.pdf");
     }
 }

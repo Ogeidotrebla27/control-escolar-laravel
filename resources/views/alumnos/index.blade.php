@@ -136,9 +136,10 @@
                                         </span>
                                     </td>
                                     <td class="px-4 py-3 text-sm">
-                                        <div class="flex gap-2">
+                                        <div class="flex gap-2 flex-wrap">
                                             <a href="{{ route('alumnos.show', $alumno->id) }}" class="text-blue-600 hover:text-blue-900 font-semibold">Ver</a>
                                             <a href="{{ route('alumnos.edit', $alumno->id) }}" class="text-yellow-600 hover:text-yellow-900 font-semibold">Editar</a>
+                                            <a href="{{ route('alumnos.comprobante', $alumno->id) }}" target="_blank" class="text-green-600 hover:text-green-900 font-semibold" title="Comprobante de Inscripción">📄 Comprobante</a>
                                             <form action="{{ route('alumnos.destroy', $alumno->id) }}" method="POST" class="inline" 
                                                   onsubmit="return confirm('⚠️ ¿Estás seguro de eliminar a {{ $alumno->nombre }} {{ $alumno->apellidos }}?\n\nEsta acción no se puede deshacer.')">
                                                 @csrf

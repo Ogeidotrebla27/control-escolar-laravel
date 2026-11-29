@@ -5,6 +5,9 @@
                 👤 Detalle del Alumno
             </h2>
             <div class="flex gap-2">
+                <a href="{{ route('alumnos.comprobante', $alumno->id) }}" target="_blank" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Comprobante de Inscripción">
+                    📄 Comprobante
+                </a>
                 <a href="{{ route('alumnos.edit', $alumno->id) }}" class="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                     ✏️ Editar
                 </a>

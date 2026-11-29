@@ -33,6 +33,10 @@ class TutorController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->filled('curp')) {
+            $request->merge(['curp' => strtoupper(trim($request->curp))]);
+        }
+
         $request->validate([
             'nombre' => 'required|string|max:255',
             'apellidos' => 'required|string|max:255',
@@ -42,6 +46,13 @@ class TutorController extends Controller
             'direccion' => 'nullable|string|max:255',
             'ocupacion' => 'nullable|string|max:255',
             'lugar_trabajo' => 'nullable|string|max:255',
+        ], [
+            'nombre.required' => 'El nombre es obligatorio.',
+            'apellidos.required' => 'Los apellidos son obligatorios.',
+            'curp.required' => 'El CURP es obligatorio.',
+            'curp.size' => 'El CURP debe tener exactamente 18 caracteres.',
+            'curp.unique' => 'Ya existe un tutor registrado con ese CURP. Búscalo en el campo de búsqueda.',
+            'email.email' => 'El correo electrónico no tiene un formato válido.',
         ]);
 
         // Capitalizar datos antes de guardar
@@ -54,7 +65,14 @@ class TutorController extends Controller
         
         $data['user_id'] = auth()->id();
 
-        Tutor::create($data);
+        $tutor = Tutor::create($data);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Tutor creado correctamente.',
+                'tutor' => $tutor,
+            ], 201);
+        }
 
         return redirect()->route('tutores.index')
                          ->with('success', 'Tutor creado correctamente.');

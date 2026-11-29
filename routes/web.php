@@ -42,6 +42,7 @@ Route::get('/alumnos/test', function () {
 Route::get('/alumnos/buscar', [AlumnoController::class, 'buscar'])->name('alumnos.buscar')->middleware('auth');
 Route::get('/alumnos/buscar-tutores', [AlumnoController::class, 'buscarTutores'])->name('alumnos.buscarTutores')->middleware('auth');
 Route::get('/alumnos/{id}/print', [AlumnoController::class, 'print'])->name('alumnos.print')->middleware('auth');
+Route::get('/alumnos/{id}/comprobante', [AlumnoController::class, 'comprobante'])->name('alumnos.comprobante')->middleware('auth');
 
 // Ahora sí, el resource
 Route::resource('alumnos', AlumnoController::class)->middleware('auth');
@@ -50,6 +51,11 @@ Route::resource('alumnos', AlumnoController::class)->middleware('auth');
 // RUTAS DE TUTORES
 // ==========================================
 Route::resource('tutores', TutorController::class)->middleware('auth');
+
+// ==========================================
+// RUTAS DE PERSONAL
+// ==========================================
+Route::resource('personal', \App\Http\Controllers\PersonalController::class)->middleware('auth');
 
 // ==========================================
 // RUTAS DE BITÁCORA
