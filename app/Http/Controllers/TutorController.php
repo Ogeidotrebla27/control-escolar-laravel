@@ -128,4 +128,25 @@ class TutorController extends Controller
         return redirect()->route('tutores.index')
                          ->with('success', 'Tutor eliminado correctamente.');
     }
+
+    /**
+     * Buscar tutores para autocompletado (AJAX)
+     */
+    public function buscar(Request $request)
+    {
+        $search = $request->input('q');
+
+        if (empty($search)) {
+            return response()->json([]);
+        }
+
+        $tutores = Tutor::where('nombre', 'LIKE', "%{$search}%")
+                        ->orWhere('apellidos', 'LIKE', "%{$search}%")
+                        ->orWhere('curp', 'LIKE', "%{$search}%")
+                        ->orderBy('apellidos')
+                        ->take(10)
+                        ->get();
+
+        return response()->json($tutores);
+    }
 }

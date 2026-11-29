@@ -69,6 +69,10 @@
                                 <h3 class="font-bold text-gray-800">
                                     @if($bitacora->entidad_type == 'App\Models\Alumno' && $bitacora->entidad)
                                         Alumno: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }}
+                                    @elseif($bitacora->entidad_type == 'App\Models\Personal' && $bitacora->entidad)
+                                        Personal: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }} <span class="text-xs text-gray-500">({{ $bitacora->entidad->funcion }})</span>
+                                    @elseif($bitacora->entidad_type == 'App\Models\Tutor' && $bitacora->entidad)
+                                        Tutor: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }}
                                     @else
                                         Evento General de la Escuela
                                     @endif

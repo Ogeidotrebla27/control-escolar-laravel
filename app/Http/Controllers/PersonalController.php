@@ -198,4 +198,27 @@ class PersonalController extends Controller
         return redirect()->route('personal.index')
                          ->with('success', 'Personal eliminado correctamente (papelera).');
     }
+
+    /**
+     * Buscar personal para autocompletado (AJAX)
+     */
+    public function buscar(Request $request)
+    {
+        $search = $request->input('q');
+
+        if (empty($search)) {
+            return response()->json([]);
+        }
+
+        $personal = Personal::where('nombre', 'LIKE', "%{$search}%")
+                            ->orWhere('apellidos', 'LIKE', "%{$search}%")
+                            ->orWhere('curp', 'LIKE', "%{$search}%")
+                            ->orWhere('rfc', 'LIKE', "%{$search}%")
+                            ->orWhere('funcion', 'LIKE', "%{$search}%")
+                            ->orderBy('apellidos')
+                            ->take(10)
+                            ->get();
+
+        return response()->json($personal);
+    }
 }

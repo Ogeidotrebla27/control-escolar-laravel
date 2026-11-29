@@ -14,64 +14,64 @@ class AlumnoController extends Controller
      * Listar todos los alumnos
      */
     public function index(Request $request)
-{
-    $query = Alumno::with('tutores');
+    {
+        $query = Alumno::with('tutores');
 
-    // Filtro por búsqueda (nombre, apellidos, CURP, matrícula)
-    if ($request->filled('search')) {
-        $search = $request->search;
-        $query->where(function($q) use ($search) {
-            $q->where('nombre', 'LIKE', "%{$search}%")
-              ->orWhere('apellidos', 'LIKE', "%{$search}%")
-              ->orWhere('curp', 'LIKE', "%{$search}%")
-              ->orWhere('matricula', 'LIKE', "%{$search}%");
-        });
+        // Filtro por b\u00fasqueda (nombre, apellidos, CURP, matr\u00edcula)
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nombre', 'LIKE', "%{$search}%")
+                  ->orWhere('apellidos', 'LIKE', "%{$search}%")
+                  ->orWhere('curp', 'LIKE', "%{$search}%")
+                  ->orWhere('matricula', 'LIKE', "%{$search}%");
+            });
+        }
+
+        // Filtro por grado
+        if ($request->filled('grado')) {
+            $query->where('grado', $request->grado);
+        }
+
+        // Filtro por grupo
+        if ($request->filled('grupo')) {
+            $query->where('grupo', $request->grupo);
+        }
+
+        // Filtro por estatus
+        if ($request->filled('estatus')) {
+            $query->where('estatus', $request->estatus);
+        }
+
+        // Filtro por estatus de documentos
+        if ($request->filled('estatus_documentos')) {
+            $query->where('estatus_documentos', $request->estatus_documentos);
+        }
+
+        $alumnos = $query->orderBy('apellidos')->paginate(20);
+
+        // Estad\u00edsticas generales (siempre sobre TODOS los alumnos)
+        $totalAlumnos = Alumno::count();
+        $totalRegulares = Alumno::where('estatus', 'Regular')->count();
+        $totalIrregulares = Alumno::where('estatus', 'Irregular')->count();
+        $totalHombres = Alumno::where('sexo', 'H')->count();
+        $totalMujeres = Alumno::where('sexo', 'M')->count();
+        $totalDocsCompletos = Alumno::where('estatus_documentos', 'Completo')->count();
+        $totalDocsIncompletos = Alumno::where('estatus_documentos', 'Incompleto')->count();
+
+        return view('alumnos.index', compact(
+            'alumnos',
+            'totalAlumnos',
+            'totalRegulares',
+            'totalIrregulares',
+            'totalHombres',
+            'totalMujeres',
+            'totalDocsCompletos',
+            'totalDocsIncompletos'
+        ));
     }
-
-    // Filtro por grado
-    if ($request->filled('grado')) {
-        $query->where('grado', $request->grado);
-    }
-
-    // Filtro por grupo
-    if ($request->filled('grupo')) {
-        $query->where('grupo', $request->grupo);
-    }
-
-    // Filtro por estatus
-    if ($request->filled('estatus')) {
-        $query->where('estatus', $request->estatus);
-    }
-
-    // Filtro por estatus de documentos
-    if ($request->filled('estatus_documentos')) {
-        $query->where('estatus_documentos', $request->estatus_documentos);
-    }
-
-    $alumnos = $query->orderBy('apellidos')->paginate(20);
-
-    // Estadísticas generales (siempre sobre TODOS los alumnos)
-    $totalAlumnos = Alumno::count();
-    $totalRegulares = Alumno::where('estatus', 'Regular')->count();
-    $totalIrregulares = Alumno::where('estatus', 'Irregular')->count();
-    $totalHombres = Alumno::where('sexo', 'H')->count();
-    $totalMujeres = Alumno::where('sexo', 'M')->count();
-    $totalDocsCompletos = Alumno::where('estatus_documentos', 'Completo')->count();
-    $totalDocsIncompletos = Alumno::where('estatus_documentos', 'Incompleto')->count();
-
-    return view('alumnos.index', compact(
-        'alumnos',
-        'totalAlumnos',
-        'totalRegulares',
-        'totalIrregulares',
-        'totalHombres',
-        'totalMujeres',
-        'totalDocsCompletos',
-        'totalDocsIncompletos'
-    ));
-}
     /**
-     * Mostrar formulario de creación
+     * Mostrar formulario de creaci\u00f3n
      */
     public function create()
     {
@@ -100,7 +100,7 @@ class AlumnoController extends Controller
 
         $data = $request->except(['tutores']);
 
-        // Generar matrícula automática
+        // Generar matr\u00edcula autom\u00e1tica
         $anio = date('Y');
         $ultimoAlumno = Alumno::whereYear('created_at', $anio)->orderBy('id', 'desc')->first();
         
@@ -124,26 +124,14 @@ class AlumnoController extends Controller
         // Guardar PDF de documentos
         if ($request->hasFile('pdf_documentos')) {
             $file = $request->file('pdf_documentos');
-            $nombreArchivo = 'documentos_' . time() . '.' . $file->getClientOriginalExtension();
+            $nombreArchivo = 'doc_' . time() . '.' . $file->getClientOriginalExtension();
             $file->move(public_path('uploads/alumnos/documentos'), $nombreArchivo);
             $data['pdf_documentos'] = 'uploads/alumnos/documentos/' . $nombreArchivo;
         }
 
-        $data['user_id'] = auth()->id();
-
         $alumno = Alumno::create($data);
 
-        // 🔥 AUTO-CREAR BITÁCORA DE INSCRIPCIÓN
-        Bitacora::create([
-            'entidad_id'      => $alumno->id,
-            'entidad_type'    => Alumno::class,
-            'categoria'       => 'inscripcion',
-            'descripcion'     => "Alumno inscrito en {$alumno->grado}°\"{$alumno->grupo}\" con matrícula {$alumno->matricula}. Fecha de inscripción: {$alumno->fecha_inscripcion}.",
-            'user_id'         => auth()->id(),
-            'notificar_padres' => false,
-        ]);
-
-        // Sincronizar tutores si vienen en la petición
+        // Guardar tutores (relaci\u00f3n many-to-many con datos pivote)
         if ($request->has('tutores')) {
             $tutoresData = [];
             foreach ($request->tutores as $tutorId => $tutorData) {
@@ -155,123 +143,118 @@ class AlumnoController extends Controller
                     ];
                 }
             }
-            $alumno->tutores()->sync($tutoresData);
+            $alumno->tutores()->attach($tutoresData);
         }
 
         return redirect()->route('alumnos.index')
-                         ->with('success', 'Alumno creado correctamente.');
-    }    /**
-     * Mostrar un alumno específico
+                         ->with('success', 'Alumno registrado correctamente.');
+    }
+
+    /**
+     * Mostrar alumno
      */
     public function show($id)
-{
-    // Cargamos las relaciones 'tutores' y 'bitacoras'
-    $alumno = Alumno::with(['tutores', 'bitacoras.user'])->findOrFail($id);
-    return view('alumnos.show', compact('alumno'));
-}
+    {
+        $alumno = Alumno::with(['tutores', 'bitacoras.user'])->findOrFail($id);
+        return view('alumnos.show', compact('alumno'));
+    }
 
+    /**
+     * Mostrar formulario de edici\u00f3n
+     */
     public function edit($id)
-{
-    $alumno = Alumno::with('tutores')->findOrFail($id);
-    $tutores = Tutor::orderBy('apellidos')->get(); 
-    
-    // Preparamos los tutores vinculados para el buscador de Alpine.js
-    $tutoresVinculados = $alumno->tutores->map(function($t) {
-        return [
-            'id' => $t->id,
-            'nombre' => $t->nombre,
-            'apellidos' => $t->apellidos,
-            'curp' => $t->curp,
-            'pivot_tipo' => $t->pivot->tipo_relacion,
-            'pivot_responsable' => $t->pivot->es_responsable,
-            'pivot_vive' => $t->pivot->vive_con_alumno,
-        ];
-    });
+    {
+        $alumno = Alumno::with('tutores')->findOrFail($id);
+        $tutores = Tutor::orderBy('apellidos')->get();
+        return view('alumnos.edit', compact('alumno', 'tutores'));
+    }
 
-    return view('alumnos.edit', compact('alumno', 'tutores', 'tutoresVinculados'));
-}
-
+    /**
+     * Actualizar alumno
+     */
     public function update(Request $request, $id)
-{
-    $alumno = Alumno::findOrFail($id);
+    {
+        $alumno = Alumno::findOrFail($id);
 
-    $request->validate([
-        'nombre' => 'required|string|max:255',
-        'apellidos' => 'required|string|max:255',
-        'curp' => 'required|string|size:18|unique:alumnos,curp,' . $id,
-        'fecha_nacimiento' => 'required|date',
-        'grado' => 'required|string|max:10',
-        'grupo' => 'required|string|max:10',
-        'fecha_inscripcion' => 'required|date',
-        'estatus' => 'required|in:Regular,Irregular',
-        'estatus_documentos' => 'required|in:Completo,Incompleto',
-        'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        'pdf_documentos' => 'nullable|file|mimes:pdf|max:5120',
-    ]);
+        $request->validate([
+            'nombre' => 'required|string|max:255',
+            'apellidos' => 'required|string|max:255',
+            'curp' => 'required|string|size:18|unique:alumnos,curp,' . $alumno->id,
+            'fecha_nacimiento' => 'required|date',
+            'grado' => 'required|string|max:10',
+            'grupo' => 'required|string|max:10',
+            'fecha_inscripcion' => 'required|date',
+            'estatus' => 'required|in:Regular,Irregular',
+            'estatus_documentos' => 'required|in:Completo,Incompleto',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'pdf_documentos' => 'nullable|file|mimes:pdf|max:5120',
+        ]);
 
-    $data = $request->except(['tutores', 'foto', 'pdf_documentos']);
+        $data = $request->except(['tutores']);
 
-    // Guardar nueva foto
-    if ($request->hasFile('foto')) {
-        if ($alumno->foto && file_exists(public_path($alumno->foto))) {
-            unlink(public_path($alumno->foto));
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $nombreArchivo = 'foto_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/alumnos/fotos'), $nombreArchivo);
+            $data['foto'] = 'uploads/alumnos/fotos/' . $nombreArchivo;
         }
-        $file = $request->file('foto');
-        $nombreArchivo = 'foto_' . time() . '.' . $file->getClientOriginalExtension();
-        $file->move(public_path('uploads/alumnos/fotos'), $nombreArchivo);
-        $data['foto'] = 'uploads/alumnos/fotos/' . $nombreArchivo;
-    }
 
-    // Guardar nuevo PDF
-    if ($request->hasFile('pdf_documentos')) {
-        if ($alumno->pdf_documentos && file_exists(public_path($alumno->pdf_documentos))) {
-            unlink(public_path($alumno->pdf_documentos));
+        if ($request->hasFile('pdf_documentos')) {
+            $file = $request->file('pdf_documentos');
+            $nombreArchivo = 'doc_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/alumnos/documentos'), $nombreArchivo);
+            $data['pdf_documentos'] = 'uploads/alumnos/documentos/' . $nombreArchivo;
         }
-        $file = $request->file('pdf_documentos');
-        $nombreArchivo = 'documentos_' . time() . '.' . $file->getClientOriginalExtension();
-        $file->move(public_path('uploads/alumnos/documentos'), $nombreArchivo);
-        $data['pdf_documentos'] = 'uploads/alumnos/documentos/' . $nombreArchivo;
-    }
 
-    $alumno->update($data);
+        $alumno->update($data);
 
-    // 🔥 GUARDAR TUTORES (Sincronización)
-    $tutoresData = [];
-    if ($request->has('tutores')) {
-        foreach ($request->tutores as $tutorId => $tutorData) {
-            // Solo guardar si se marcó el checkbox "seleccionado"
-            if (isset($tutorData['seleccionado']) && $tutorData['seleccionado'] == 1) {
-                $tutoresData[$tutorId] = [
-                    'tipo_relacion' => $tutorData['tipo_relacion'] ?? 'Tutor',
-                    'es_responsable' => isset($tutorData['es_responsable']) ? 1 : 0,
-                    'vive_con_alumno' => isset($tutorData['vive_con_alumno']) ? 1 : 0,
-                ];
+        // Guardar tutores (Sincronizaci\u00f3n)
+        $tutoresData = [];
+        if ($request->has('tutores')) {
+            foreach ($request->tutores as $tutorId => $tutorData) {
+                if (isset($tutorData['seleccionado']) && $tutorData['seleccionado'] == 1) {
+                    $tutoresData[$tutorId] = [
+                        'tipo_relacion' => $tutorData['tipo_relacion'] ?? 'Tutor',
+                        'es_responsable' => isset($tutorData['es_responsable']) ? 1 : 0,
+                        'vive_con_alumno' => isset($tutorData['vive_con_alumno']) ? 1 : 0,
+                    ];
+                }
             }
         }
-    }
-    
-    // sync() actualiza la tabla pivote de una vez (quita los que ya no están y agrega los nuevos)
-    $alumno->tutores()->sync($tutoresData);
+        
+        $alumno->tutores()->sync($tutoresData);
 
-    return redirect()->route('alumnos.index')
-                     ->with('success', 'Alumno actualizado correctamente.');
-}
+        return redirect()->route('alumnos.index')
+                         ->with('success', 'Alumno actualizado correctamente.');
+    }
+
+    /**
+     * Eliminar alumno
+     */
+    public function destroy($id)
+    {
+        $alumno = Alumno::findOrFail($id);
+        $alumno->tutores()->detach();
+        $alumno->delete();
+
+        return redirect()->route('alumnos.index')
+                         ->with('success', 'Alumno eliminado correctamente.');
+    }
+
     /**
  * Mostrar ficha para imprimir
  */
     public function print(Request $request, $id)
     {
-        // Cargamos al alumno con sus tutores y sus bitácoras
         $alumno = Alumno::with(['tutores', 'bitacoras.user'])->findOrFail($id);
         
-        // Leemos el tipo de impresión (por defecto será 'simple')
         $tipo = $request->input('tipo', 'simple'); 
 
         return view('alumnos.print', compact('alumno', 'tipo'));
     }
-/**
+
+    /**
      * Buscar tutores para el autocompletado (AJAX)
-     * Busca por palabras: divide el query en tokens y busca cada uno en nombre, apellidos y CURP
      */
     public function buscarTutores(Request $request)
     {
@@ -281,7 +264,6 @@ class AlumnoController extends Controller
             return response()->json([]);
         }
 
-        // Dividir en palabras y limpiar
         $palabras = array_filter(array_map('trim', explode(' ', $search)));
         
         if (empty($palabras)) {
@@ -290,7 +272,6 @@ class AlumnoController extends Controller
 
         $query = Tutor::query();
         
-        // Para cada palabra, buscar en los tres campos (OR entre campos, AND entre palabras)
         foreach ($palabras as $palabra) {
             $query->where(function($q) use ($palabra) {
                 $q->where('nombre', 'LIKE', "%{$palabra}%")
@@ -305,6 +286,7 @@ class AlumnoController extends Controller
 
         return response()->json($tutores);
     }
+
     /**
      * Buscar alumnos para autocompletado (AJAX)
      */
@@ -327,14 +309,25 @@ class AlumnoController extends Controller
     }
 
     /**
-     * Generar comprobante de inscripción en PDF (2 tantos en hoja carta)
+     * Generar comprobante de inscripci\u00f3n - VISTA HTML (con botones funcionales)
      */
     public function comprobante($id)
     {
-        $alumno = Alumno::with(['tutores', 'user', 'bitacoras.user'])->findOrFail($id);
+        $alumno = Alumno::with(['tutores', 'user'])->findOrFail($id);
         $config = \App\Models\Configuracion::first();
-        $tipo = 'completa'; // 'completa' | 'historial'
+        $tipo = 'completa';
         
+        return view('alumnos.comprobante', compact('alumno', 'config', 'tipo'));
+    }
+
+    /**
+     * Generar comprobante de inscripci\u00f3n - PDF DIRECTO (para descarga/impresi\u00f3n autom\u00e1tica)
+     */
+    public function comprobantePdf($id)
+    {
+        $alumno = Alumno::with(['tutores', 'user'])->findOrFail($id);
+        $config = \App\Models\Configuracion::first();
+        $tipo = 'completa';
         
         $pdf = Pdf::loadView('alumnos.comprobante', compact('alumno', 'config', 'tipo'))
                   ->setPaper('letter', 'landscape');

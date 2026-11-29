@@ -6,18 +6,28 @@
  */
 $config = $config ?? App\Models\Configuracion::first();
 $tipo = $tipo ?? 'completa';
+
+// Helper: convertir logo a data URI para que funcione en HTML y PDF
+$logoSrc = '';
+$logoPath = $config->logo ?? 'assets/img/logo.png';
+$fullPath = public_path($logoPath);
+if (file_exists($fullPath)) {
+    $mime = mime_content_type($fullPath);
+    $data = base64_encode(file_get_contents($fullPath));
+    $logoSrc = "data:{$mime};base64,{$data}";
+}
 ?>
 
 <!-- ENCABEZADO INSTITUCIONAL -->
 <div class="header">
     <div class="logo">
-        @php $logoPath = $config->logo ?? 'assets/img/logo.png'; @endphp
-        @if(file_exists(public_path($logoPath)))
-            <img src="{{ asset($logoPath) }}" alt="Logo">
+        @if($logoSrc)
+            <img src="{{ $logoSrc }}" alt="Logo">
         @endif
     </div>
     <div class="info">
         <h1>{{ $config->nombre_escuela ?? 'Escuela Primaria' }}</h1>
+        <p class="tipo-doc">COMPROBANTE DE INSCRIPCIÓN</p>
         <p>C.C.T.: {{ $config->clave_centro_trabajo ?? '______' }} | Z.E.: {{ $config->zona_escolar ?? '___' }}</p>
         <p>{{ $config->direccion ?? 'Dirección' }}</p>
         <p class="lema">"{{ $config->lema ?? 'Educación para el futuro' }}"</p>
@@ -30,7 +40,7 @@ $tipo = $tipo ?? 'completa';
 @if($tipo == 'historial')
     <div class="historial-minimal">
         <p class="nombre">{{ $alumno->apellidos }} {{ $alumno->nombre }}</p>
-        <p class="detalles"><strong>CURP:</strong> {{ $alumno->curp }} | <strong>Grupo:</strong> {{ $alumno->grado }}° "{{ $alumno->grupo }}" | <strong>Matrícula:</strong> {{ $alumno->matricula ?? '—' }}</p>
+        <p class="detalles"><strong>CURP:</strong> {{ $alumno->curp }} | <strong>Grupo:</strong> {{ $alumno->grado }}^° "{{ $alumno->grupo }}" | <strong>Matrícula:</strong> {{ $alumno->matricula ?? '—' }}</p>
     </div>
 @else
     <div class="datos-principales">
@@ -43,7 +53,7 @@ $tipo = $tipo ?? 'completa';
         </div>
         <div class="info">
             <p class="nombre">{{ $alumno->nombre }} {{ $alumno->apellidos }}</p>
-            <p class="detalle">{{ $alumno->grado }}° "{{ $alumno->grupo }}" - Turno {{ $alumno->turno }}</p>
+            <p class="detalle">{{ $alumno->grado }}^° "{{ $alumno->grupo }}" - Turno {{ $alumno->turno }}</p>
             <p class="detalle"><strong>CURP:</strong> {{ $alumno->curp }}</p>
             <p class="detalle"><strong>Matrícula:</strong> {{ $alumno->matricula ?? '—' }}</p>
         </div>
@@ -79,31 +89,6 @@ $tipo = $tipo ?? 'completa';
                 @endforelse
             </div>
         </div>
-    </div>
-@endif
-<!-- HISTORIAL DE BITÁCORA (SOLO SI ES 'completa' O 'historial') -->
-@if($tipo == 'completa' || $tipo == 'historial')
-    <div class="separador" style="margin-top: 10px;"></div>
-    <div class="seccion {{ $tipo == 'historial' ? 'bitacora-historial' : '' }}">
-        <div class="titulo" style="font-size: 9px; margin-bottom: 6px;">Historial de Bitácora</div>
-        @forelse($alumno->bitacoras->sortByDesc('created_at') as $bitacora)
-            <div class="bitacora-item">
-                <div class="bitacora-header">
-                    <span class="bitacora-cat 
-                        @if($bitacora->categoria == 'conducta') cat-conducta 
-                        @elseif($bitacora->categoria == 'felicitacion') cat-felicitacion
-                        @elseif($bitacora->categoria == 'logro') cat-logro
-                        @else cat-otro @endif">
-                        {{ str_replace('_', ' ', $bitacora->categoria) }}
-                    </span>
-                    <span class="bitacora-fecha">{{ $bitacora->created_at->format('d/m/Y H:i') }}</span>
-                </div>
-                <div class="bitacora-desc">{{ $bitacora->descripcion }}</div>
-                <div class="bitacora-fecha">Registrado por: {{ $bitacora->user->name ?? 'Sistema' }}</div>
-            </div>
-        @empty
-            <p style="font-size: 8px; color: #6c757d; text-align: center; padding: 10px;">No hay entradas en la bitácora.</p>
-        @endforelse
     </div>
 @endif
 

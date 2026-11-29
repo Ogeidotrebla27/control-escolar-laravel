@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Bitacora;
 use App\Models\Alumno;
 use App\Models\Personal;
+use App\Models\Tutor;
 use Illuminate\Http\Request;
 
 class BitacoraController extends Controller
@@ -21,12 +22,14 @@ class BitacoraController extends Controller
             $query->where('categoria', $request->categoria);
         }
 
-        // Filtro por tipo de entidad (Alumno, Escuela, Personal, etc.)
+        // Filtro por tipo de entidad (Alumno, Escuela, Personal, Tutor, etc.)
         if ($request->filled('tipo')) {
             if ($request->tipo == 'escuela') {
                 $query->whereNull('entidad_id')->orWhere('entidad_type', 'App\\Models\\Escuela');
             } elseif ($request->tipo == 'personal') {
                 $query->where('entidad_type', Personal::class);
+            } elseif ($request->tipo == 'tutor') {
+                $query->where('entidad_type', Tutor::class);
             } else {
                 $query->where('entidad_type', Alumno::class);
             }
@@ -44,18 +47,22 @@ class BitacoraController extends Controller
         // Si viene desde la ficha de un alumno, pre-seleccionamos los datos
         $alumno = null;
         $personal = null;
+        $tutor = null;
         if ($request->filled('alumno_id')) {
             $alumno = Alumno::findOrFail($request->alumno_id);
         }
         if ($request->filled('personal_id')) {
             $personal = Personal::findOrFail($request->personal_id);
         }
+        if ($request->filled('tutor_id')) {
+            $tutor = Tutor::findOrFail($request->tutor_id);
+        }
 
         // Categorías según tipo de entidad
         $categoriasAlumno = ['conducta', 'felicitacion', 'logro', 'inscripcion', 'otro'];
         $categoriasPersonal = ['permiso', 'comision', 'participacion', 'oficio', 'capacitacion', 'incidencia', 'otro'];
 
-        return view('bitacoras.create', compact('alumno', 'personal', 'categoriasAlumno', 'categoriasPersonal'));
+        return view('bitacoras.create', compact('alumno', 'personal', 'tutor', 'categoriasAlumno', 'categoriasPersonal'));
     }
 
     /**
@@ -68,9 +75,10 @@ class BitacoraController extends Controller
             'descripcion' => 'required|string',
             'archivo_evidencia' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
             'notificar_padres' => 'boolean',
-            'tipo_entidad' => 'required|in:alumno,escuela,personal',
-            'alumno_id' => 'required_if:tipo_entidad,alumno|exists:alumnos,id',
-            'personal_id' => 'required_if:tipo_entidad,personal|exists:personals,id',
+            'tipo_entidad' => 'required|in:alumno,escuela,personal,tutor',
+            'alumno_id' => 'nullable|required_if:tipo_entidad,alumno|exists:alumnos,id',
+            'personal_id' => 'nullable|required_if:tipo_entidad,personal|exists:personals,id',
+            'tutor_id' => 'nullable|required_if:tipo_entidad,tutor|exists:tutores,id',
         ]);
 
         $data = $request->all();
@@ -83,6 +91,9 @@ class BitacoraController extends Controller
         } elseif ($request->tipo_entidad == 'personal') {
             $data['entidad_id'] = $request->personal_id;
             $data['entidad_type'] = Personal::class;
+        } elseif ($request->tipo_entidad == 'tutor') {
+            $data['entidad_id'] = $request->tutor_id;
+            $data['entidad_type'] = Tutor::class;
         } elseif ($request->tipo_entidad == 'escuela') {
             $data['entidad_id'] = null;
             $data['entidad_type'] = 'App\\Models\\Escuela'; // Simulamos el modelo Escuela
