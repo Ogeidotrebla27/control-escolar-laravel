@@ -18,6 +18,7 @@ class Bitacora extends Model
         'archivo_evidencia',
         'notificar_padres',
         'user_id',
+        'origen',
     ];
 
     // Relación polimórfica (a qué entidad pertenece)

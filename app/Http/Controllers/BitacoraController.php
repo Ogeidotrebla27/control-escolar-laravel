@@ -6,6 +6,7 @@ use App\Models\Bitacora;
 use App\Models\Alumno;
 use App\Models\Personal;
 use App\Models\Tutor;
+use App\Models\Configuracion;
 use Illuminate\Http\Request;
 
 class BitacoraController extends Controller
@@ -20,6 +21,11 @@ class BitacoraController extends Controller
         // Filtro por categoría
         if ($request->filled('categoria')) {
             $query->where('categoria', $request->categoria);
+        }
+
+        // Filtro por origen (manual/auto)
+        if ($request->filled('origen')) {
+            $query->where('origen', $request->origen);
         }
 
         // Filtro por tipo de entidad (Alumno, Escuela, Personal, Tutor, etc.)
@@ -107,6 +113,9 @@ class BitacoraController extends Controller
             $data['archivo_evidencia'] = 'uploads/bitacoras/' . $nombreArchivo;
         }
 
+        // Por defecto, las entradas manuales tienen origen 'manual'
+        $data['origen'] = $data['origen'] ?? 'manual';
+
         Bitacora::create($data);
 
         return redirect()->route('bitacoras.index')
@@ -119,7 +128,17 @@ class BitacoraController extends Controller
     public function show($id)
     {
         $bitacora = Bitacora::with(['entidad', 'user'])->findOrFail($id);
-        return view('bitacoras.show', compact('bitacora'));
+        $config = Configuracion::getConfig();
+
+        // Obtener tutor responsable si la entidad es un alumno
+        $tutorResponsable = null;
+        if ($bitacora->entidad_type === Alumno::class && $bitacora->entidad) {
+            $tutorResponsable = $bitacora->entidad->tutorResponsable()->first();
+        } elseif ($bitacora->entidad_type === Tutor::class && $bitacora->entidad) {
+            $tutorResponsable = $bitacora->entidad;
+        }
+
+        return view('bitacoras.show', compact('bitacora', 'config', 'tutorResponsable'));
     }
 
     /**

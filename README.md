@@ -26,6 +26,19 @@ Sistema integral de gestión escolar desarrollado con **Laravel 13** y **Tailwin
 *   Categorías con colores distintivos (rojo, verde, amarillo, azul)
 *   Historial por alumno con fecha, autor y descripción
 *   Filtros por categoría y fecha
+*   **Auditoría Automática (Observers)**: Registro automático de cambios en Alumnos, Tutores y Personal
+    *   Eventos auditados: `created`, `updated`, `deleted`, `restored`
+    *   En `updated`: detecta cada campo cambiado (excluye `remember_token`, `password`), registra valor anterior y nuevo
+    *   Categoría automática: `auditoria_sistema`
+    *   Origen: `auto` (vs `manual` para entradas de usuario)
+    *   Usuario: `auth()->id()` con fallback a ID 1
+*   **Vista Detalle de Entrada (`/bitacoras/{id}`)**:
+    *   Formato Carta (Letter) optimizado para impresión en 1 página
+    *   Encabezado oficial: Logo izquierda + datos completos de la escuela (CCT, zona, sector, dirección, director, ciclo)
+    *   Descripción con fuente monospace estilo "registro oficial"
+    *   Evidencia compacta (imagen max 70px o enlace PDF)
+    *   **4 firmas en línea**: Capturó, Alumno (condicional), Tutor, Director (desde Configuración)
+    *   Botón "Imprimir / Guardar PDF" con CSS `@media print` que oculta layout y botones
 
 ### 🖨️ Listados e Impresión
 *   **Listado de alumnos**: por grupo, general, para juntas (formato carta)
@@ -138,6 +151,7 @@ php artisan serve --host=0.0.0.0 --port=8000
 | **Tutores** | `/tutores` | `TutorController@index` |
 | **Personal** | `/personal` | `PersonalController@index` |
 | **Bitácora** | `/bitacora` | `BitacoraController@index` |
+| Ver entrada bitácora | `/bitacoras/{id}` | `BitacoraController@show` |
 | **Listados** | `/listados` | `ListadoController@index` |
 | **Configuración** | `/configuracion` | `ConfiguracionController@index` |
 
@@ -176,8 +190,57 @@ El sistema genera **comprobantes de inscripción en 2 copias** en una sola hoja 
 
 **Relaciones clave:**
 *   `Alumno` ↔ `Tutor` (Many-to-Many con pivote: `tipo_relacion`, `es_responsable`, `vive_con_alumno`)
-*   `Alumno` → `Bitacora` (One-to-Many)
+*   `Alumno` → `Bitacora` (One-to-Many polimórfico)
+*   `Personal` → `Bitacora` (One-to-Many polimórfico)
+*   `Tutor` → `Bitacora` (One-to-Many polimórfico)
 *   `Bitacora` → `User` (BelongsTo - quien registró)
+
+---
+
+## 🤖 Auditoría Automática (Observers)
+
+El sistema implementa **Observers nativos de Laravel** para auditoría automática de cambios en los modelos principales:
+
+### Modelos Observados
+| Observer | Modelo | Archivo |
+|----------|--------|---------|
+| `AlumnoObserver` | `Alumno` | `app/Observers/AlumnoObserver.php` |
+| `TutorObserver` | `Tutor` | `app/Observers/TutorObserver.php` |
+| `PersonalObserver` | `Personal` | `app/Observers/PersonalObserver.php` |
+
+### Eventos Auditados (por modelo)
+| Evento | Descripción | Log Generado |
+|--------|-------------|--------------|
+| `created` | Creación de registro | `"Registro creado"` |
+| `updated` | Cambio en cualquier campo | `"Campo 'X' cambió de 'valor_anterior' a 'valor_nuevo'"` |
+| `deleted` | Eliminación suave (soft delete) | `"Registro eliminado"` |
+| `restored` | Restauración desde papelera | `"Registro restaurado"` |
+
+### Configuración del Log Automático
+```php
+// En cada Observer (método log())
+Bitacora::create([
+    'categoria'   => 'auditoria_sistema',
+    'entidad_type' => get_class($model),  // Alumno::class, Tutor::class, Personal::class
+    'entidad_id'   => $model->id,
+    'descripcion'  => $descripcion,       // Ej: "Campo 'grado' cambió de '3°' a '4°'"
+    'origen'       => 'auto',             // Diferencia de entradas 'manual'
+    'user_id'      => Auth::id() ?? 1,    // Usuario autenticado o fallback ID 1
+]);
+```
+
+### Exclusiones en `updated`
+El método `updated` excluye **solo** estos campos (NO excluye `updated_at`):
+- `remember_token`
+- `password`
+
+### Registro en AppServiceProvider
+```php
+// app/Providers/AppServiceProvider.php - boot()
+Alumno::observe(AlumnoObserver::class);
+Tutor::observe(TutorObserver::class);
+Personal::observe(PersonalObserver::class);
+```
 
 ---
 

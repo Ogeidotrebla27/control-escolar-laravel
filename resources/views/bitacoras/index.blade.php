@@ -20,13 +20,15 @@
 
             <!-- FILTROS -->
             <div class="bg-white rounded-lg shadow p-4 mb-6">
-                <form method="GET" action="{{ route('bitacoras.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <form method="GET" action="{{ route('bitacoras.index') }}" class="grid grid-cols-1 md:grid-cols-5 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-gray-600 mb-1">Filtrar por Tipo</label>
                         <select name="tipo" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
                             <option value="">Todos</option>
                             <option value="alumno" {{ request('tipo') == 'alumno' ? 'selected' : '' }}>Alumnos</option>
                             <option value="escuela" {{ request('tipo') == 'escuela' ? 'selected' : '' }}>Eventos de la Escuela</option>
+                            <option value="personal" {{ request('tipo') == 'personal' ? 'selected' : '' }}>Personal</option>
+                            <option value="tutor" {{ request('tipo') == 'tutor' ? 'selected' : '' }}>Tutores</option>
                         </select>
                     </div>
                     <div>
@@ -38,6 +40,15 @@
                             <option value="participacion" {{ request('categoria') == 'participacion' ? 'selected' : '' }}>Participación</option>
                             <option value="atencion_padres" {{ request('categoria') == 'atencion_padres' ? 'selected' : '' }}>Atención a Padres</option>
                             <option value="logro" {{ request('categoria') == 'logro' ? 'selected' : '' }}>Logro Escolar</option>
+                            <option value="auditoria_sistema" {{ request('categoria') == 'auditoria_sistema' ? 'selected' : '' }}>Auditoría del Sistema</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Filtrar por Origen</label>
+                        <select name="origen" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                            <option value="">Todos</option>
+                            <option value="manual" {{ request('origen') == 'manual' ? 'selected' : '' }}>Manual</option>
+                            <option value="auto" {{ request('origen') == 'auto' ? 'selected' : '' }}>Automático</option>
                         </select>
                     </div>
                     <div class="flex items-end md:col-span-2 gap-2">
@@ -62,19 +73,20 @@
                                     @if($bitacora->categoria == 'conducta') bg-red-100 text-red-800
                                     @elseif($bitacora->categoria == 'felicitacion') bg-green-100 text-green-800
                                     @elseif($bitacora->categoria == 'logro') bg-yellow-100 text-yellow-800
+                                    @elseif($bitacora->categoria == 'auditoria_sistema') bg-purple-100 text-purple-800
                                     @else bg-blue-100 text-blue-800 @endif">
                                     {{ str_replace('_', ' ', $bitacora->categoria) }}
                                 </span>
                                 
                                 <h3 class="font-bold text-gray-800">
                                     @if($bitacora->entidad_type == 'App\Models\Alumno' && $bitacora->entidad)
-                                        Alumno: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }}
+                                        <a href="{{ route('bitacoras.show', $bitacora->id) }}" class="hover:underline">Alumno: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }}</a>
                                     @elseif($bitacora->entidad_type == 'App\Models\Personal' && $bitacora->entidad)
-                                        Personal: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }} <span class="text-xs text-gray-500">({{ $bitacora->entidad->funcion }})</span>
+                                        <a href="{{ route('bitacoras.show', $bitacora->id) }}" class="hover:underline">Personal: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }} <span class="text-xs text-gray-500">({{ $bitacora->entidad->funcion }})</span></a>
                                     @elseif($bitacora->entidad_type == 'App\Models\Tutor' && $bitacora->entidad)
-                                        Tutor: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }}
+                                        <a href="{{ route('bitacoras.show', $bitacora->id) }}" class="hover:underline">Tutor: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }}</a>
                                     @else
-                                        Evento General de la Escuela
+                                        <a href="{{ route('bitacoras.show', $bitacora->id) }}" class="hover:underline">Evento General de la Escuela</a>
                                     @endif
                                 </h3>
                                 <p class="text-sm text-gray-600 mt-1">{{ $bitacora->descripcion }}</p>
@@ -84,6 +96,7 @@
                                 <p>Registrado por: <strong>{{ $bitacora->user->name ?? 'Sistema' }}</strong></p>
                                 <p>{{ $bitacora->created_at->format('d/m/Y H:i') }}</p>
                                 
+                                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold @if($bitacora->origen == 'auto') bg-gray-100 text-gray-700 @else bg-blue-100 text-blue-700 @endif">{{ ucfirst($bitacora->origen) }}</span>
                                 @if($bitacora->archivo_evidencia)
                                     <a href="{{ asset($bitacora->archivo_evidencia) }}" target="_blank" class="inline-block mt-2 text-blue-600 hover:text-blue-800 font-semibold">
                                         📎 Ver Evidencia

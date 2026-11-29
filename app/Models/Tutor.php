@@ -58,6 +58,14 @@ class Tutor extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Bitácora del tutor (polimórfica)
+     */
+    public function bitacoras()
+    {
+        return $this->morphMany(Bitacora::class, 'entidad');
+    }
+
     // ==========================================
     // ACCESORES
     // ==========================================
