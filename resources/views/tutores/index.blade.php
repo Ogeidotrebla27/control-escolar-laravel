@@ -18,12 +18,53 @@
                 </div>
             @endif
 
-            <!-- BUSCADOR -->
+            <!-- ESTADÍSTICAS -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-blue-800">{{ $totalTutores }}</p>
+                    <p class="text-xs text-blue-600 uppercase font-semibold">Total Tutores (con alumnos activos)</p>
+                </div>
+                <div class="bg-pink-50 border border-pink-200 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-pink-800">{{ $totalMadres }}</p>
+                    <p class="text-xs text-pink-600 uppercase font-semibold">Madres</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-indigo-800">{{ $totalPadres }}</p>
+                    <p class="text-xs text-indigo-600 uppercase font-semibold">Padres</p>
+                </div>
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-green-800">{{ $totalResponsables }}</p>
+                    <p class="text-xs text-green-600 uppercase font-semibold">Responsables</p>
+                </div>
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-yellow-800">{{ $totalConVive }}</p>
+                    <p class="text-xs text-yellow-600 uppercase font-semibold">Viven con alumno</p>
+                </div>
+                <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-gray-800">{{ $totalSinAlumnos }}</p>
+                    <p class="text-xs text-gray-600 uppercase font-semibold">Sin alumnos vinculados</p>
+                </div>
+            </div>
+
+            <!-- BUSCADOR Y FILTROS -->
             <div class="bg-white rounded-lg shadow p-4 mb-6">
-                <form method="GET" action="{{ route('tutores.index') }}" class="flex gap-3">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por nombre, apellidos o CURP..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
-                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm font-semibold">Buscar</button>
-                    <a href="{{ route('tutores.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg text-sm font-semibold">Limpiar</a>
+                <form method="GET" action="{{ route('tutores.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs text-gray-600 font-semibold mb-1">Buscar</label>
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por nombre, apellidos o CURP..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-600 font-semibold mb-1">Ver</label>
+                        <select name="ver" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                            <option value="" {{ !request('ver') ? 'selected' : '' }}>Solo con alumnos activos</option>
+                            <option value="sin_alumnos" {{ request('ver') === 'sin_alumnos' ? 'selected' : '' }}>Sin alumnos vinculados</option>
+                            <option value="todos" {{ request('ver') === 'todos' ? 'selected' : '' }}>Todos (incluye sin alumnos)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Filtrar</button>
+                        <a href="{{ route('tutores.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Limpiar</a>
+                    </div>
                 </form>
             </div>
 

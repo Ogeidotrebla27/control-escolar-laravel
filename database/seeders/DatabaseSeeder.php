@@ -21,5 +21,11 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Seeders del sistema
+        $this->call([
+            RolesAndPermissionsSeeder::class,
+            FormativeFieldSeeder::class,
+        ]);
     }
 }

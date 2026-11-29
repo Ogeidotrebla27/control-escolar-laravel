@@ -17,9 +17,14 @@
                     {{ session('success') }}
                 </div>
             @endif
+            @if(session('error'))
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                    {{ session('error') }}
+                </div>
+            @endif
 
             <!-- ESTADÍSTICAS -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
                 <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
                     <p class="text-2xl font-bold text-blue-800">{{ $totalAlumnos }}</p>
                     <p class="text-xs text-blue-600 uppercase font-semibold">Total Alumnos</p>
@@ -32,6 +37,10 @@
                     <p class="text-2xl font-bold text-yellow-800">{{ $totalIrregulares }}</p>
                     <p class="text-xs text-yellow-600 uppercase font-semibold">Irregulares</p>
                 </div>
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-red-800">{{ $totalBajas }}</p>
+                    <p class="text-xs text-red-600 uppercase font-semibold">Bajas</p>
+                </div>
                 <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 text-center">
                     <p class="text-2xl font-bold text-purple-800">{{ $totalHombres }} / {{ $totalMujeres }}</p>
                     <p class="text-xs text-purple-600 uppercase font-semibold">Hombres / Mujeres</p>
@@ -43,7 +52,7 @@
                 <form method="GET" action="{{ route('alumnos.index') }}" class="grid grid-cols-1 md:grid-cols-6 gap-3">
                     <div class="md:col-span-2">
                         <label class="block text-xs text-gray-600 font-semibold mb-1">Buscar</label>
-                        <input type="text" name="search" value="{{ request('search') }}" 
+                        <input type="text" name="search" value="{{ request('search') }}"
                                placeholder="Nombre, CURP, matrícula..."
                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
                     </div>
@@ -71,6 +80,7 @@
                             <option value="">Todos</option>
                             <option value="Regular" {{ request('estatus') == 'Regular' ? 'selected' : '' }}>Regular</option>
                             <option value="Irregular" {{ request('estatus') == 'Irregular' ? 'selected' : '' }}>Irregular</option>
+                            <option value="Baja" {{ request('estatus') == 'Baja' ? 'selected' : '' }}>Baja</option>
                         </select>
                     </div>
                     <div class="flex items-end gap-2">
@@ -126,9 +136,19 @@
                                     <td class="px-4 py-3 text-sm text-gray-500">{{ $alumno->grado }}°</td>
                                     <td class="px-4 py-3 text-sm text-gray-500">{{ $alumno->grupo }}</td>
                                     <td class="px-4 py-3">
-                                        <span class="px-2 py-1 text-xs font-semibold rounded-full {{ $alumno->estatus == 'Regular' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
-                                            {{ $alumno->estatus }}
-                                        </span>
+                                        @if($alumno->estatus === 'Baja')
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                                {{ $alumno->estatus }}
+                                            </span>
+                                        @elseif($alumno->estatus === 'Regular')
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                                {{ $alumno->estatus }}
+                                            </span>
+                                        @else
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                {{ $alumno->estatus }}
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="px-4 py-3">
                                         <span class="px-2 py-1 text-xs font-semibold rounded-full {{ $alumno->estatus_documentos == 'Completo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
@@ -139,7 +159,33 @@
                                         <div class="flex gap-2 flex-wrap">
                                             <a href="{{ route('alumnos.show', $alumno->id) }}" class="text-blue-600 hover:text-blue-900 font-semibold">Ver</a>
                                             <a href="{{ route('alumnos.edit', $alumno->id) }}" class="text-yellow-600 hover:text-yellow-900 font-semibold">Editar</a>
-                                            <a href="{{ route('alumnos.comprobante', $alumno->id) }}" target="_blank" class="text-green-600 hover:text-green-900 font-semibold" title="Comprobante de Inscripción">📄 Comprobante</a>
+                                            <a href="{{ route('alumnos.comprobante', $alumno->id) }}" target="_blank" class="text-green-600 hover:text-green-900 font-semibold" title="Comprobante de Inscripción">📄 Inscripción</a>
+                                            
+                                            @if($alumno->estatus !== 'Baja')
+                                                <!-- Botón Baja Directa -->
+                                                <button type="button" 
+                                                        onclick="abrirModalBaja({{ $alumno->id }}, '{{ $alumno->nombre }}', '{{ $alumno->apellidos }}')"
+                                                        class="text-red-600 hover:text-red-900 font-semibold"
+                                                        title="Dar de baja al alumno">
+                                                    🚫 Baja
+                                                </button>
+                                            @else
+                                                <!-- Botón Reactivar -->
+                                                <form action="{{ route('alumnos.reactivar', $alumno->id) }}" method="POST" class="inline"
+                                                      onsubmit="return confirm('¿Reactivar a {{ $alumno->nombre }} {{ $alumno->apellidos }}? Cambiará su estatus a \"Regular\" y se registrará en bitácora.')">
+                                                    @csrf
+                                                    <button type="submit" class="text-green-600 hover:text-green-900 font-semibold" title="Reactivar alumno (dar de alta)">
+                                                        🔄 Reactivar
+                                                    </button>
+                                                </form>
+                                                
+                                                @if($alumno->fecha_baja)
+                                                    <a href="{{ route('alumnos.comprobante.baja', $alumno->id) }}" target="_blank" class="text-purple-600 hover:text-purple-900 font-semibold" title="Comprobante de Baja">
+                                                        📄 Baja
+                                                    </a>
+                                                @endif
+                                            @endif
+                                            
                                             <form action="{{ route('alumnos.destroy', $alumno->id) }}" method="POST" class="inline" 
                                                   onsubmit="return confirm('⚠️ ¿Estás seguro de eliminar a {{ $alumno->nombre }} {{ $alumno->apellidos }}?\n\nEsta acción no se puede deshacer.')">
                                                 @csrf
@@ -168,3 +214,21 @@
         </div>
     </div>
 </x-app-layout>
+
+<!-- Modal container para baja directa -->
+<div id="modalBajaContainer"></div>
+
+<script>
+    function abrirModalBaja(alumnoId, nombre, apellidos) {
+        // Cargar modal vía AJAX
+        fetch('{{ route('alumnos.baja', ':id') }}'.replace(':id', alumnoId))
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('modalBajaContainer').innerHTML = html;
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Error al cargar el modal de baja');
+            });
+    }
+</script>

@@ -6,6 +6,7 @@ use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\ListadoController;
+use App\Http\Controllers\EvaluationController;
 use Illuminate\Support\Facades\Route;
 
 // Ruta de inicio
@@ -45,6 +46,17 @@ Route::get('/alumnos/{id}/print', [AlumnoController::class, 'print'])->name('alu
 Route::get('/alumnos/{id}/comprobante', [AlumnoController::class, 'comprobante'])->name('alumnos.comprobante')->middleware('auth');
 Route::get('/alumnos/{id}/comprobante/pdf', [AlumnoController::class, 'comprobantePdf'])->name('alumnos.comprobante.pdf')->middleware('auth');
 
+// Baja directa
+Route::get('/alumnos/{id}/baja', [AlumnoController::class, 'bajaDirecta'])->name('alumnos.baja')->middleware('auth');
+Route::post('/alumnos/{id}/baja', [AlumnoController::class, 'ejecutarBaja'])->name('alumnos.baja.ejecutar')->middleware('auth');
+
+// Comprobante de baja (2 copias)
+Route::get('/alumnos/{id}/comprobante-baja', [AlumnoController::class, 'comprobanteBaja'])->name('alumnos.comprobante.baja')->middleware('auth');
+Route::get('/alumnos/{id}/comprobante-baja/pdf', [AlumnoController::class, 'comprobanteBajaPdf'])->name('alumnos.comprobante.baja.pdf')->middleware('auth');
+
+// Reactivación (dar de alta)
+Route::post('/alumnos/{id}/reactivar', [AlumnoController::class, 'reactivar'])->name('alumnos.reactivar')->middleware('auth');
+
 // Ahora sí, el resource
 Route::resource('alumnos', AlumnoController::class)->middleware('auth');
 
@@ -75,6 +87,22 @@ Route::get('/listados/print', [ListadoController::class, 'print'])->name('listad
 Route::get('/listados/tutores', [ListadoController::class, 'tutoresIndex'])->name('listados.tutores.index')->middleware('auth');
 Route::get('/listados/tutores/print', [ListadoController::class, 'tutoresPrint'])->name('listados.tutores.print')->middleware('auth');
 Route::get('/listados/tutores/general', [ListadoController::class, 'tutoresGeneral'])->name('listados.tutores.general')->middleware('auth');
+
+// ==========================================
+// RUTAS DE EVALUACIONES Y CALIFICACIONES (NEM)
+// ==========================================
+Route::middleware('auth')->group(function () {
+    // Dashboard / Índice
+    Route::get('/evaluaciones', [EvaluationController::class, 'index'])->name('evaluaciones.index');
+
+    // Sábana de captura (matriz)
+    Route::get('/evaluaciones/matriz', [EvaluationController::class, 'matrix'])->name('evaluaciones.matrix');
+    Route::post('/evaluaciones/matriz', [EvaluationController::class, 'storeMatrix'])->name('evaluaciones.matrix.store');
+
+    // Kardex del alumno
+    Route::get('/evaluaciones/kardex/{alumno}', [EvaluationController::class, 'kardex'])->name('evaluaciones.kardex');
+    Route::get('/evaluaciones/kardex/{alumno}/pdf', [EvaluationController::class, 'kardexPdf'])->name('evaluaciones.kardex.pdf');
+});
 
 // ==========================================
 // RUTAS DE AUTENTICACIÓN (BREEZE)

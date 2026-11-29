@@ -29,14 +29,14 @@
                 </div>
                 {{-- DATOS ESCUELA DERECHA --}}
                 <div class="flex-1 min-w-0 text-left">
-                    <h3 class="text-lg font-bold uppercase tracking-wide">Bitu00e1cora Escolar Oficial</h3>
+                    <h3 class="text-lg font-bold uppercase tracking-wide">Bitacora Escolar Oficial</h3>
                     <p class="font-medium">{{ $config->nombre_escuela ?? 'Escuela' }}</p>
                     <div class="text-xs mt-2 border-t border-gray-300 pt-2 space-y-1">
                         <p><strong>CCT:</strong> {{ $config->clave_centro_trabajo ?? 'N/A' }}</p>
                         <p><strong>Zona:</strong> {{ $config->zona_escolar ?? 'N/A' }} | <strong>Sector:</strong> {{ $config->sector_educativo ?? 'N/A' }}</p>
                         <p><strong>Direcciu00f3n:</strong> {{ $config->direccion ?? 'N/A' }}</p>
                         <p><strong>Tel:</strong> {{ $config->telefono ?? 'N/A' }} | <strong>Email:</strong> {{ $config->email ?? 'N/A' }}</p>
-                        <p><strong>Director:</strong> {{ $config->director_nombre ?? 'N/A' }} | <strong>Cu00e9dula:</strong> {{ $config->director_cedula ?? 'N/A' }}</p>
+                        <p><strong>Director:</strong> {{ $config->director_nombre ?? 'N/A' }} | <strong>Cedula:</strong> {{ $config->director_cedula ?? 'N/A' }}</p>
                         <p><strong>Ciclo:</strong> {{ $config->ciclo_actual ?? \App\Models\Configuracion::generarCicloEscolar() }}</p>
                     </div>
                 </div>

@@ -9,8 +9,17 @@ class TutorController extends Controller
 {
    public function index(Request $request)
 {
-    // 🔥 Agregamos with('alumnos') para traer a los hijos de una vez
-    $query = Tutor::with('alumnos');
+    $ver = $request->input('ver', ''); // '', 'sin_alumnos', 'todos'
+
+    // 🔥 Base query según filtro
+    if ($ver === 'sin_alumnos') {
+        $query = Tutor::doesntHave('alumnos')->with('alumnos');
+    } elseif ($ver === 'todos') {
+        $query = Tutor::with('alumnos');
+    } else {
+        // Por defecto: solo tutores con alumnos activos
+        $query = Tutor::conAlumnosActivos()->with('alumnos');
+    }
 
     // Filtro de búsqueda por nombre o CURP
     if ($request->filled('search')) {
@@ -22,8 +31,43 @@ class TutorController extends Controller
         });
     }
 
-    $tutores = $query->orderBy('apellidos')->paginate(15);
-    return view('tutores.index', compact('tutores'));
+    $tutores = $query->orderBy('apellidos')->paginate(15)->appends($request->query());
+
+    // Estadísticas (usando consultas directas a tabla pivote para filtrar correctamente)
+    $totalTutores = Tutor::conAlumnosActivos()->count();
+    
+    // Contar madres/padres/responsables/viven_con_alumno usando join en tabla pivote
+    $totalMadres = Tutor::conAlumnosActivos()
+        ->whereHas('alumnos', function ($q) {
+            $q->where('alumno_tutor.tipo_relacion', 'Madre');
+        })->count();
+    
+    $totalPadres = Tutor::conAlumnosActivos()
+        ->whereHas('alumnos', function ($q) {
+            $q->where('alumno_tutor.tipo_relacion', 'Padre');
+        })->count();
+    
+    $totalResponsables = Tutor::conAlumnosActivos()
+        ->whereHas('alumnos', function ($q) {
+            $q->where('alumno_tutor.es_responsable', true);
+        })->count();
+    
+    $totalConVive = Tutor::conAlumnosActivos()
+        ->whereHas('alumnos', function ($q) {
+            $q->where('alumno_tutor.vive_con_alumno', true);
+        })->count();
+    
+    $totalSinAlumnos = Tutor::doesntHave('alumnos')->count(); // Tutores sin ningún alumno vinculado
+
+    return view('tutores.index', compact(
+        'tutores',
+        'totalTutores',
+        'totalMadres',
+        'totalPadres',
+        'totalResponsables',
+        'totalConVive',
+        'totalSinAlumnos'
+    ));
 }
 
     public function create()
@@ -130,7 +174,7 @@ class TutorController extends Controller
     }
 
     /**
-     * Buscar tutores para autocompletado (AJAX)
+     * Buscar tutores para autocompletado (AJAX) - solo tutores con alumnos activos
      */
     public function buscar(Request $request)
     {
@@ -140,7 +184,8 @@ class TutorController extends Controller
             return response()->json([]);
         }
 
-        $tutores = Tutor::where('nombre', 'LIKE', "%{$search}%")
+        $tutores = Tutor::conAlumnosActivos()
+                        ->where('nombre', 'LIKE', "%{$search}%")
                         ->orWhere('apellidos', 'LIKE', "%{$search}%")
                         ->orWhere('curp', 'LIKE', "%{$search}%")
                         ->orderBy('apellidos')

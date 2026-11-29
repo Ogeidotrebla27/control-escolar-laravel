@@ -17,7 +17,7 @@ class AlumnoController extends Controller
     {
         $query = Alumno::with('tutores');
 
-        // Filtro por b\u00fasqueda (nombre, apellidos, CURP, matr\u00edcula)
+        // Filtro por búsqueda (nombre, apellidos, CURP, matrícula)
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -50,10 +50,11 @@ class AlumnoController extends Controller
 
         $alumnos = $query->orderBy('apellidos')->paginate(20);
 
-        // Estad\u00edsticas generales (siempre sobre TODOS los alumnos)
+        // Estadísticas generales (siempre sobre TODOS los alumnos)
         $totalAlumnos = Alumno::count();
         $totalRegulares = Alumno::where('estatus', 'Regular')->count();
         $totalIrregulares = Alumno::where('estatus', 'Irregular')->count();
+        $totalBajas = Alumno::where('estatus', 'Baja')->count();
         $totalHombres = Alumno::where('sexo', 'H')->count();
         $totalMujeres = Alumno::where('sexo', 'M')->count();
         $totalDocsCompletos = Alumno::where('estatus_documentos', 'Completo')->count();
@@ -64,6 +65,7 @@ class AlumnoController extends Controller
             'totalAlumnos',
             'totalRegulares',
             'totalIrregulares',
+            'totalBajas',
             'totalHombres',
             'totalMujeres',
             'totalDocsCompletos',
@@ -75,7 +77,7 @@ class AlumnoController extends Controller
      */
     public function create()
     {
-        $tutores = Tutor::orderBy('apellidos')->get();
+        $tutores = Tutor::conAlumnosActivos()->orderBy('apellidos')->get();
         return view('alumnos.create', compact('tutores'));
     }
 
@@ -165,8 +167,9 @@ class AlumnoController extends Controller
     public function edit($id)
     {
         $alumno = Alumno::with('tutores')->findOrFail($id);
-        $tutores = Tutor::orderBy('apellidos')->get();
-        return view('alumnos.edit', compact('alumno', 'tutores'));
+        $tutores = Tutor::conAlumnosActivos()->orderBy('apellidos')->get();
+        $tutoresVinculados = $alumno->tutores;
+        return view('alumnos.edit', compact('alumno', 'tutores', 'tutoresVinculados'));
     }
 
     /**
@@ -184,7 +187,7 @@ class AlumnoController extends Controller
             'grado' => 'required|string|max:10',
             'grupo' => 'required|string|max:10',
             'fecha_inscripcion' => 'required|date',
-            'estatus' => 'required|in:Regular,Irregular',
+            'estatus' => 'required|in:Regular,Irregular,Baja',
             'estatus_documentos' => 'required|in:Completo,Incompleto',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'pdf_documentos' => 'nullable|file|mimes:pdf|max:5120',
@@ -270,7 +273,7 @@ class AlumnoController extends Controller
             return response()->json([]);
         }
 
-        $query = Tutor::query();
+        $query = Tutor::conAlumnosActivos();
         
         foreach ($palabras as $palabra) {
             $query->where(function($q) use ($palabra) {
@@ -333,5 +336,132 @@ class AlumnoController extends Controller
                   ->setPaper('letter', 'landscape');
         
         return $pdf->stream("comprobante-inscripcion-{$alumno->matricula}.pdf");
+    }
+
+    // ==========================================
+    // BAJA DIRECTA DE ALUMNO
+    // ==========================================
+
+    /**
+     * Mostrar confirmación de baja directa
+     */
+    public function bajaDirecta($id)
+    {
+        $alumno = Alumno::with(['tutores', 'bajaAutorizador'])->findOrFail($id);
+        
+        // Solo permitir baja si no está ya dado de baja
+        if ($alumno->estatus === 'Baja') {
+            return redirect()->route('alumnos.index')
+                             ->with('error', 'El alumno ya tiene estatus "Baja".');
+        }
+
+        $tutorResponsable = $alumno->tutorResponsable()->first();
+        $tiposBaja = [
+            'voluntaria' => 'Voluntaria',
+            'traslado' => 'Traslado a otra escuela',
+            'defuncion' => 'Defunción',
+            'egreso' => 'Egreso (terminó estudios)',
+            'faltas_reglamento' => 'Faltas al Reglamento',
+            'otra' => 'Otra',
+        ];
+
+        return view('alumnos.partials.modal_baja', compact('alumno', 'tutorResponsable', 'tiposBaja'));
+    }
+
+    /**
+     * Ejecutar baja directa del alumno
+     */
+    public function ejecutarBaja(Request $request, $id)
+    {
+        $alumno = Alumno::with(['tutores'])->findOrFail($id);
+        
+        if ($alumno->estatus === 'Baja') {
+            return redirect()->route('alumnos.index')
+                             ->with('error', 'El alumno ya tiene estatus "Baja".');
+        }
+
+        $request->validate([
+            'tipo_baja' => 'required|in:voluntaria,traslado,defuncion,egreso,faltas_reglamento,otra',
+            'motivo_baja' => 'required|string|max:1000',
+            'fecha_baja' => 'required|date|before_or_equal:today',
+        ]);
+
+        $estatusAnterior = $alumno->estatus;
+        $tutorResponsable = $alumno->tutorResponsable()->first();
+
+        $alumno->update([
+            'estatus' => 'Baja',
+            'tipo_baja' => $request->tipo_baja,
+            'motivo_baja' => $request->motivo_baja,
+            'fecha_baja' => $request->fecha_baja,
+            'baja_autorizado_por' => auth()->id(),
+        ]);
+
+        // El Observer (AlumnoObserver) registra automáticamente en bitácora al detectar cambio de estatus a "Baja"
+        // Ver: app/Observers/AlumnoObserver.php -> logBaja()
+
+        return redirect()->route('alumnos.comprobante.baja', $alumno->id)
+                         ->with('success', 'Baja ejecutada correctamente. Se ha generado el comprobante para impresión.');
+    }
+
+    /**
+     * Comprobante de baja - Vista HTML (2 copias: ESCUELA / TUTOR)
+     */
+    public function comprobanteBaja($id)
+    {
+        $alumno = Alumno::with(['tutores', 'bajaAutorizador'])->findOrFail($id);
+        $config = \App\Models\Configuracion::first();
+        
+        if ($alumno->estatus !== 'Baja') {
+            return redirect()->route('alumnos.index')
+                             ->with('error', 'El alumno no tiene estatus "Baja".');
+        }
+
+        return view('alumnos.comprobante-baja', compact('alumno', 'config'));
+    }
+
+    /**
+     * Comprobante de baja - PDF DIRECTO
+     */
+    public function comprobanteBajaPdf($id)
+    {
+        $alumno = Alumno::with(['tutores', 'bajaAutorizador'])->findOrFail($id);
+        $config = \App\Models\Configuracion::first();
+        
+        $pdf = Pdf::loadView('alumnos.comprobante-baja', compact('alumno', 'config'))
+                  ->setPaper('letter', 'landscape');
+        
+        return $pdf->stream("comprobante-baja-{$alumno->matricula}.pdf");
+    }
+
+    /**
+     * Reactivar alumno (dar de alta)
+     */
+    public function reactivar($id)
+    {
+        $alumno = Alumno::with(['tutores', 'bajaAutorizador'])->findOrFail($id);
+        
+        if ($alumno->estatus !== 'Baja') {
+            return redirect()->route('alumnos.index')
+                             ->with('error', 'El alumno no tiene estatus "Baja".');
+        }
+
+        $tipoBajaAnterior = $alumno->tipo_baja;
+        $motivoBajaAnterior = $alumno->motivo_baja;
+        $estatusAnterior = $alumno->estatus;
+
+        $alumno->update([
+            'estatus' => 'Regular',
+            'tipo_baja' => null,
+            'motivo_baja' => null,
+            'fecha_baja' => null,
+            'baja_autorizado_por' => null,
+        ]);
+
+        // El Observer (AlumnoObserver) registra automáticamente en bitácora al detectar reactivación
+        // Ver: app/Observers/AlumnoObserver.php -> logReactivacion()
+
+        return redirect()->route('alumnos.show', $alumno->id)
+                         ->with('success', 'Alumno reactivado correctamente. Ahora tiene estatus "Regular".');
     }
 }

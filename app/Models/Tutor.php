@@ -77,4 +77,27 @@ class Tutor extends Model
     {
         return $this->nombre . ' ' . $this->apellidos;
     }
+
+    // ==========================================
+    // SCOPES
+    // ==========================================
+
+    /**
+     * Tutores que tienen al menos un alumno ACTIVO (estatus != 'Baja')
+     * Si un tutor tiene varios hijos y uno está de baja (ej. egreso) pero otro no, SIGUE apareciendo
+     */
+    public function scopeConAlumnosActivos($query)
+    {
+        return $query->whereHas('alumnos', function ($q) {
+            $q->where('estatus', '!=', 'Baja');
+        });
+    }
+
+    /**
+     * Cuenta de alumnos activos vinculados al tutor
+     */
+    public function getAlumnosActivosCountAttribute()
+    {
+        return $this->alumnos()->where('estatus', '!=', 'Baja')->count();
+    }
 }

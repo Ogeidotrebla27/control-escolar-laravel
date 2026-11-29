@@ -30,6 +30,10 @@ class Alumno extends Model
         'fecha_inscripcion',
         'tipo_inscripcion',
         'estatus',
+        'tipo_baja',
+        'motivo_baja',
+        'fecha_baja',
+        'baja_autorizado_por',
         
         // Documentación
         'pdf_documentos',
@@ -86,6 +90,28 @@ class Alumno extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Usuario que autorizó la baja
+     */
+    public function bajaAutorizador()
+    {
+        return $this->belongsTo(User::class, 'baja_autorizado_por');
+    }
+
+    // ==========================================
+    // SCOPES PARA BAJA
+    // ==========================================
+
+    public function scopeBajas($query)
+    {
+        return $query->where('estatus', 'Baja');
+    }
+
+    public function scopeNoBajas($query)
+    {
+        return $query->where('estatus', '!=', 'Baja');
     }
 
     // ==========================================
@@ -175,10 +201,54 @@ public function setContactoEmergenciaNombreAttribute($value)
     $this->attributes['contacto_emergencia_nombre'] = $value ? ucwords(strtolower($value)) : null;
 }
     // ==========================================
+    // ACCESORES PARA BAJA
+    // ==========================================
+
+    /** Label legible del tipo de baja del alumno */
+    public function getTipoBajaLabelAttribute(): string
+    {
+        return match($this->tipo_baja) {
+            'voluntaria' => 'Voluntaria',
+            'traslado' => 'Traslado',
+            'defuncion' => 'Defunción',
+            'egreso' => 'Egreso',
+            'faltas_reglamento' => 'Faltas al Reglamento',
+            'otra' => 'Otra',
+            default => $this->tipo_baja ? ucfirst(str_replace('_', ' ', $this->tipo_baja)) : '—',
+        };
+    }
+
+    /** Verificar si el alumno está dado de baja */
+    public function getEstaDeBajaAttribute(): bool
+    {
+        return $this->estatus === 'Baja';
+    }
+
+    // ==========================================
     // RELACIÓN CON BITÁCORA
     // ==========================================
     public function bitacoras()
     {
         return $this->morphMany(Bitacora::class, 'entidad');
+    }
+
+    // ==========================================
+    // RELACIONES DE CALIFICACIONES
+    // ==========================================
+
+    /**
+     * Calificaciones del alumno
+     */
+    public function grades()
+    {
+        return $this->hasMany(Grade::class, 'student_id');
+    }
+
+    /**
+     * Calificaciones del alumno en un ciclo escolar específico
+     */
+    public function gradesCiclo($schoolCycleId)
+    {
+        return $this->grades()->where('school_cycle_id', $schoolCycleId);
     }
 }
