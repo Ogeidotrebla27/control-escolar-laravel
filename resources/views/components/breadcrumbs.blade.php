@@ -1,4 +1,4 @@
-<x-slot>
+<div>
     @php
         $items = $items ?? [];
         $separator = $separator ?? '›';
@@ -26,4 +26,4 @@
             </ol>
         </nav>
     @endif
-</x-slot>
+</div>

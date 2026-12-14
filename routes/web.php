@@ -18,6 +18,11 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// Ruta offline (PWA) - sin autenticación para mostrar cuando no hay conexión
+Route::get('/offline', function () {
+    return view('offline');
+})->name('offline');
+
 // Rutas de configuración (solo Administrador)
 Route::middleware(['auth', 'role:Administrador'])->group(function () {
     Route::get('/configuracion', [ConfiguracionController::class, 'index'])->name('configuracion.index');

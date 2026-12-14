@@ -1,0 +1,45 @@
+{
+  "name": "Control Escolar Cuauhtémoc",
+  "short_name": "Escolar",
+  "description": "Sistema de Control Escolar - soycuauhtemoc.org",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Buscar Alumno",
+      "short_name": "Buscar Alumno",
+      "description": "Buscar y consultar la ficha de un alumno",
+      "url": "/alumnos/buscar",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Escanear QR",
+      "short_name": "Escanear QR",
+      "description": "Leer credenciales con código QR",
+      "url": "/escaner",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ],
+  "categories": ["education", "productivity"],
+  "screenshots": []
+}
