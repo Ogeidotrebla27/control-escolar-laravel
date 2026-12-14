@@ -1,5 +1,24 @@
 <x-app-layout>
-    <x-slot name="header"><div class="flex justify-between items-center"><h2 class="font-semibold text-xl text-gray-800">✏️ Editar Personal: {{ $personal->apellidos }} {{ $personal->nombre }}</h2><a href="{{ route("personal.show", $personal->id) }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-lg">Ver Ficha</a></div></x-slot>
+    <x-slot name="header">
+    <x-breadcrumbs :items="[
+        ['url' => route('dashboard'), 'label' => 'Inicio'],
+        ['url' => route('personal.index'), 'label' => 'Personal'],
+        ['label' => 'Editar Personal'],
+    ]" />
+    <div class="flex justify-between items-center">
+        <h2 class="font-semibold text-xl text-gray-800">
+            ✏️ Editar Personal: {{ $personal->apellidos }} {{ $personal->nombre }}
+        </h2>
+        <div class="flex gap-2">
+            <a href="{{ route('personal.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-lg shadow transition">
+                ← Volver al listado
+            </a>
+            <a href="{{ route("personal.show", $personal->id) }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-lg">
+                Ver Ficha
+            </a>
+        </div>
+    </div>
+</x-slot>
     <div class="py-12"><div class="max-w-4xl mx-auto sm:px-6 lg:px-8"><div class="bg-white overflow-hidden shadow-sm sm:rounded-lg"><div class="p-6 text-gray-900">
         @if($errors->any())<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4"><ul class="list-disc list-inside">@foreach($errors->all() as $e)<li>{{$e}}</li>@endforeach</ul></div>@endif
         <form action="{{ route("personal.update", $personal->id) }}" method="POST">@csrf@method("PUT")

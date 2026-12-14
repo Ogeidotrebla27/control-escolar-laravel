@@ -18,9 +18,6 @@ class EvaluationController extends Controller
     public function __construct(GradeService $gradeService)
     {
         $this->gradeService = $gradeService;
-        $this->middleware('can:ver calificaciones')->only(['index', 'matrix', 'kardex', 'kardexPdf']);
-        $this->middleware('can:crear calificaciones')->only(['storeMatrix']);
-        $this->middleware('can:editar calificaciones')->only(['storeMatrix']);
     }
 
     // ==========================================

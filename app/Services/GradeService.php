@@ -174,7 +174,7 @@ class GradeService
             
             return [
                 'ciclo' => $cycle,
-                'campos' => $cycleGrades->groupBy('formative_field_id')->map(function ($fieldGrades, $fieldId) {
+                'campos' => $cycleGrades->groupBy('formative_field_id')->map(function ($fieldGrades, $fieldId) use ($cycleId) {
                     $field = $fieldGrades->first()->formativeField;
                     
                     $periodos = [];
@@ -196,7 +196,7 @@ class GradeService
                         'promedio' => $promedioCampo,
                     ];
                 })->values(),
-                'promedio_general' => $this->getPromedioGeneralCiclo($fieldGrades->first()->student_id, $cycleId),
+                'promedio_general' => $this->getPromedioGeneralCiclo($cycleGrades->first()->student_id, $cycleId),
             ]; 
         })->values();
     }

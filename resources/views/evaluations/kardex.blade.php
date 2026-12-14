@@ -1,5 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
+    <x-breadcrumbs :items="[
+        ['url' => route('dashboard'), 'label' => 'Inicio'],
+        ['url' => route('evaluaciones.index'), 'label' => 'Evaluaciones'],
+        ['label' => 'Kardex'],
+    ]" />
+
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -9,6 +15,7 @@
             </div>
             <div class="flex gap-2">
                 <a href="{{ route('evaluaciones.kardex.pdf', $alumno) }}" target="_blank" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">📄 PDF</a>
+                <a href="{{ route('evaluaciones.kardex.pdf', $alumno) }}" target="_blank" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow">🖨️ Imprimir Kardex</a>
                 <a href="{{ route('alumnos.show', $alumno) }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">← Volver</a>
             </div>
         </div>
@@ -27,7 +34,7 @@
                     <div><span class="text-gray-500">CURP:</span> <span class="font-medium font-mono">{{ $alumno->curp }}</span></div>
                     <div><span class="text-gray-500">Grado/Grupo:</span> <span class="font-medium">{{ $alumno->grado_grupo }}</span></div>
                     <div><span class="text-gray-500">Turno:</span> <span class="font-medium">{{ $alumno->turno }}</span></div>
-                    <div class="md:col-span-2"><span class="text-gray-500">Fecha Nacimiento:</span> <span class="font-medium">{{ $alumno->fecha_nacimiento->format('d/m/Y') }}</span></div>
+                    <div class="md:col-span-2"><span class="text-gray-500">Fecha Nacimiento:</span> <span class="font-medium">{{ $alumno->fecha_nacimiento instanceof \Carbon\Carbon ? $alumno->fecha_nacimiento->format('d/m/Y') : $alumno->fecha_nacimiento }}</span></div>
                     <div class="md:col-span-2"><span class="text-gray-500">Estatus:</span> <span class="font-medium">{{ $alumno->estatus }}</span></div>
                 </div>
             </div>
@@ -37,7 +44,7 @@
                 @foreach($historial as $cicloData)
                     <div class="bg-white rounded-lg shadow mb-6">
                         <div class="bg-gray-800 text-white px-4 py-2 rounded-t-lg">
-                            <h3 class="font-semibold">{{ $cicloData['ciclo']->nombre_formateado }} {{ $cicloData['ciclo']->activo ? '<span class="ml-2 px-2 py-0.5 bg-green-500 text-xs rounded">ACTIVO</span>' : '' }}</h3>
+                            <h3 class="font-semibold">{{ $cicloData['ciclo']->nombre_formateado }} {!! $cicloData['ciclo']->activo ? '<span class="ml-2 px-2 py-0.5 bg-green-500 text-xs rounded">ACTIVO</span>' : '' !!}</h3>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="min-w-full divide-y divide-gray-200">

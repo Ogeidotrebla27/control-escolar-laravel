@@ -1,5 +1,24 @@
 <x-app-layout>
-    <x-slot name="header"><div class="flex justify-between items-center"><h2 class="font-semibold text-xl text-gray-800">👨‍🏫 Ficha: {{ $personal->apellidos }} {{ $personal->nombre }}</h2><div class="flex gap-2"><a href="{{ route("personal.edit", $personal->id) }}" class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold px-4 py-2 rounded-lg">Editar</a><form action="{{ route("personal.destroy", $personal->id) }}" method="POST" class="inline" onsubmit="return confirm("Eliminar a {{$personal->nombre}} {{$personal->apellidos}}?")">@csrf@method("DELETE")<button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-lg">Eliminar</button></form></div></div></x-slot>
+    <x-slot name="header">
+    <x-breadcrumbs :items="[
+        ['url' => route('dashboard'), 'label' => 'Inicio'],
+        ['url' => route('personal.index'), 'label' => 'Personal'],
+        ['label' => 'Ficha Personal'],
+    ]" />
+    <div class="flex justify-between items-center">
+        <h2 class="font-semibold text-xl text-gray-800">
+            👨‍🏫 Ficha: {{ $personal->apellidos }} {{ $personal->nombre }}
+        </h2>
+        <div class="flex gap-2">
+            <a href="{{ route('personal.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
+                ← Volver
+            </a>
+            <a href="{{ route("personal.edit", $personal->id) }}" class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold px-4 py-2 rounded-lg">
+                Editar
+            </a><form action="{{ route("personal.destroy", $personal->id) }}" method="POST" class="inline" onsubmit="return confirm("Eliminar a {{$personal->nombre}} {{$personal->apellidos}}?")">@csrf@method("DELETE")<button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-lg">Eliminar</button></form>
+        </div>
+    </div>
+</x-slot>
     <div class="py-12"><div class="max-w-4xl mx-auto sm:px-6 lg:px-8"><div class="bg-white overflow-hidden shadow-sm sm:rounded-lg"><div class="p-6 text-gray-900">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div><h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-3">📋 Datos Personales</h3><dl class="space-y-2"><dt class="text-sm font-semibold text-gray-500">Nombre Completo</dt><dd class="text-lg font-medium text-gray-900">{{$personal->apellidos}} {{$personal->nombre}}</dd><dt class="text-sm font-semibold text-gray-500">CURP</dt><dd class="font-mono text-gray-900">{{$personal->curp}}</dd><dt class="text-sm font-semibold text-gray-500">RFC</dt><dd class="font-mono text-gray-900">{{$personal->rfc}}</dd></dl></div>

@@ -1,5 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
+    <x-breadcrumbs :items="[
+        ['url' => route('dashboard'), 'label' => 'Inicio'],
+        ['label' => 'Bitácora'],
+    ]" />
+
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 📖 Bitácora Escolar

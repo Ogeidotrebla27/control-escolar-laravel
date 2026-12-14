@@ -1,9 +1,19 @@
 <x-app-layout>
     <x-slot name="header">
+    <x-breadcrumbs :items="[
+        ['url' => route('dashboard'), 'label' => 'Inicio'],
+        ['url' => route('tutores.index'), 'label' => 'Tutores'],
+        ['label' => 'Editar Tutor'],
+    ]" />
+    <div class="flex justify-between items-center">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             ✏️ Editar Tutor
         </h2>
-    </x-slot>
+        <a href="{{ route('tutores.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-lg shadow transition">
+            ← Volver al listado
+        </a>
+    </div>
+</x-slot>
 
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">

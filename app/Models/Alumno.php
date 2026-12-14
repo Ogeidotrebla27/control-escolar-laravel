@@ -233,6 +233,16 @@ public function setContactoEmergenciaNombreAttribute($value)
     }
 
     // ==========================================
+    // RELACIÓN DE FOTO (polimórfica)
+    // ==========================================
+
+    /** Foto del alumno */
+    public function foto()
+    {
+        return $this->morphOne(Foto::class, 'fotografiable');
+    }
+
+    // ==========================================
     // RELACIONES DE CALIFICACIONES
     // ==========================================
 

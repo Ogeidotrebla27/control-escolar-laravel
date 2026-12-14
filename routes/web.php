@@ -7,6 +7,10 @@ use App\Http\Controllers\TutorController;
 use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\ListadoController;
 use App\Http\Controllers\EvaluationController;
+use App\Http\Controllers\SchoolCycleController;
+use App\Models\Alumno;
+use App\Models\Personal;
+use App\Models\Tutor;
 use Illuminate\Support\Facades\Route;
 
 // Ruta de inicio
@@ -22,7 +26,21 @@ Route::middleware(['auth', 'role:Administrador'])->group(function () {
 
 // Ruta de dashboard (Breeze)
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $totalAlumnos = Alumno::count();
+    $totalRegulares = Alumno::where('estatus', 'Regular')->count();
+    $totalIrregulares = Alumno::where('estatus', 'Irregular')->count();
+    $totalBajas = Alumno::where('estatus', 'Baja')->count();
+    $totalTutores = Tutor::count();
+    $totalPersonal = Personal::count();
+
+    return view('dashboard', compact(
+        'totalAlumnos',
+        'totalRegulares',
+        'totalIrregulares',
+        'totalBajas',
+        'totalTutores',
+        'totalPersonal'
+    ));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Ruta de perfil (Breeze)
@@ -93,15 +111,38 @@ Route::get('/listados/tutores/general', [ListadoController::class, 'tutoresGener
 // ==========================================
 Route::middleware('auth')->group(function () {
     // Dashboard / Índice
-    Route::get('/evaluaciones', [EvaluationController::class, 'index'])->name('evaluaciones.index');
+    Route::get('/evaluaciones', [EvaluationController::class, 'index'])
+        ->name('evaluaciones.index')
+        ->middleware('can:ver calificaciones');
 
     // Sábana de captura (matriz)
-    Route::get('/evaluaciones/matriz', [EvaluationController::class, 'matrix'])->name('evaluaciones.matrix');
-    Route::post('/evaluaciones/matriz', [EvaluationController::class, 'storeMatrix'])->name('evaluaciones.matrix.store');
+    Route::get('/evaluaciones/matriz', [EvaluationController::class, 'matrix'])
+        ->name('evaluaciones.matrix')
+        ->middleware('can:ver calificaciones');
+    Route::post('/evaluaciones/matriz', [EvaluationController::class, 'storeMatrix'])
+        ->name('evaluaciones.matrix.store')
+        ->middleware(['can:crear calificaciones', 'can:editar calificaciones']);
 
     // Kardex del alumno
-    Route::get('/evaluaciones/kardex/{alumno}', [EvaluationController::class, 'kardex'])->name('evaluaciones.kardex');
-    Route::get('/evaluaciones/kardex/{alumno}/pdf', [EvaluationController::class, 'kardexPdf'])->name('evaluaciones.kardex.pdf');
+    Route::get('/evaluaciones/kardex/{alumno}', [EvaluationController::class, 'kardex'])
+        ->name('evaluaciones.kardex')
+        ->middleware('can:ver calificaciones');
+    Route::get('/evaluaciones/kardex/{alumno}/pdf', [EvaluationController::class, 'kardexPdf'])
+        ->name('evaluaciones.kardex.pdf')
+        ->middleware('can:ver calificaciones');
+});
+
+// ==========================================
+// RUTAS DE CICLOS ESCOLARES (Solo Administrador)
+// ==========================================
+Route::middleware(['auth', 'role:Administrador'])->prefix('ciclos-escolares')->name('ciclos-escolares.')->group(function () {
+    Route::get('/', [SchoolCycleController::class, 'index'])->name('index');
+    Route::get('/crear', [SchoolCycleController::class, 'create'])->name('create');
+    Route::post('/', [SchoolCycleController::class, 'store'])->name('store');
+    Route::get('/{ciclo}/editar', [SchoolCycleController::class, 'edit'])->name('edit');
+    Route::put('/{ciclo}', [SchoolCycleController::class, 'update'])->name('update');
+    Route::delete('/{ciclo}', [SchoolCycleController::class, 'destroy'])->name('destroy');
+    Route::put('/{ciclo}/activar', [SchoolCycleController::class, 'activar'])->name('activar');
 });
 
 // ==========================================

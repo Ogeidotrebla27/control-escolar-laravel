@@ -8,76 +8,89 @@
         
         @page { 
             size: letter portrait; 
-            margin: 15mm 10mm; 
-            @bottom-center { content: "Página " counter(page) " de " counter(pages); font-size: 8pt; color: #666; }
+            margin: 18mm 15mm 15mm 15mm; 
+            @bottom-center { content: "Página " counter(page) " de " counter(pages); font-size: 7pt; color: #666; }
         }
         
         body { 
             font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; 
-            font-size: 9pt; 
+            font-size: 8pt; 
             color: #222; 
-            line-height: 1.4; 
+            line-height: 1.3; 
             background: #fff; 
         }
         
-        .page { padding: 0; }
+        .page { padding: 10px; }
         
-        /* HEADER OFICIAL */
+        /* HEADER OFICIAL - TABLA PARA LOGO Y DATOS EN PARALELO (DOMTDF compatible) */
         .header {
             border-bottom: 2px solid #1B2A4A;
-            padding-bottom: 8px;
-            margin-bottom: 12px;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+            width: 100%;
         }
         
-        .header .flex {
-            display: flex;
-            flex-direction: row;
-            align-items: flex-start;
-            gap: 12px;
+        .header table {
+            width: 100%;
+            border-collapse: collapse;
         }
         
-        .header .logo {
-            flex: 0 0 auto;
-            width: 80px;
+        .header td {
+            vertical-align: top;
+            padding: 0;
         }
         
-        .header .logo img {
-            max-height: 60px;
+        .header td.logo-cell {
+            width: 55px;
+            padding-right: 10px;
+        }
+        
+        .header td.logo-cell img {
+            max-height: 45px;
             width: auto;
             height: auto;
         }
         
-        .header .info {
-            flex: 1 1 auto;
+        .header td.info-cell {
+            width: 100%;
         }
         
         .header h1 {
-            font-size: 14pt;
+            font-size: 12pt;
             font-weight: 700;
             color: #1B2A4A;
-            margin: 0 0 4px 0;
+            margin: 0 0 3px 0;
             text-transform: uppercase;
         }
         
         .header .subtitulo {
-            font-size: 10pt;
+            font-size: 9pt;
             color: #666;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
         
         .header .datos {
-            font-size: 9pt;
+            font-size: 7.5pt;
             color: #333;
-            line-height: 1.6;
+            line-height: 1.4;
         }
         
-        .header .datos span { display: inline-block; width: 120px; }
+        .header .datos div {
+            margin-bottom: 1px;
+        }
+        
+        .header .datos span { 
+            font-weight: 700; 
+            color: #1B2A4A;
+            display: inline-block; 
+            width: 75px;
+        }
         
         /* TABLA DE CALIFICACIONES */
         .tabla-ciclo {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             page-break-inside: auto;
         }
         
@@ -87,8 +100,8 @@
         .tabla-ciclo th,
         .tabla-ciclo td {
             border: 1px solid #ccc;
-            padding: 4px 6px;
-            font-size: 8.5pt;
+            padding: 3px 5px;
+            font-size: 7.5pt;
             vertical-align: top;
         }
         
@@ -118,7 +131,7 @@
         }
         
         .tabla-ciclo td.obs {
-            font-size: 7.5pt;
+            font-size: 7pt;
             color: #555;
         }
         
@@ -139,16 +152,16 @@
         .ciclo-titulo {
             background: #1B2A4A;
             color: white;
-            padding: 6px 10px;
-            font-size: 10pt;
+            padding: 4px 8px;
+            font-size: 8.5pt;
             font-weight: 700;
-            margin-top: 12px;
-            margin-bottom: 4px;
+            margin-top: 10px;
+            margin-bottom: 3px;
         }
         
         /* PIE DE PÁGINA */
         .firmas {
-            margin-top: 24px;
+            margin-top: 20px;
             display: flex;
             justify-content: space-between;
         }
@@ -161,17 +174,17 @@
         .firma .linea {
             border-top: 1px solid #1B2A4A;
             width: 100%;
-            margin: 40px auto 6px;
+            margin: 35px auto 5px;
         }
         
-        .firma .nombre { font-size: 9pt; font-weight: 700; color: #1B2A4A; }
-        .firma .cargo { font-size: 8pt; color: #666; }
+        .firma .nombre { font-size: 8pt; font-weight: 700; color: #1B2A4A; }
+        .firma .cargo { font-size: 7pt; color: #666; }
         
         .pie {
-            margin-top: 20px;
-            padding-top: 8px;
+            margin-top: 15px;
+            padding-top: 6px;
             border-top: 1px solid #999;
-            font-size: 7pt;
+            font-size: 6.5pt;
             color: #666;
             text-align: center;
         }
@@ -187,25 +200,33 @@
 </head>
 <body>
     <div class="page">
-        <!-- HEADER -->
+        <!-- HEADER - LOGO A LA IZQUIERDA, DATOS A LA DERECHA (TABLA PARA DOMTDF) -->
         <div class="header">
-            <div class="flex">
-                <div class="logo">
-                    @if($config->logo)
-                        <img src="{{ asset($config->logo) }}" alt="Logo Escuela">
-                    @endif
-                </div>
-                <div class="info">
-                    <h1>{{ $config->nombre_escuela ?? 'Escuela Primaria' }}</h1>
-                    <div class="subtitulo">KARDEX DE CALIFICACIONES</div>
-                    <div class="datos">
-                        <div><span>Alumno:</span> {{ $alumno->apellidos }} {{ $alumno->nombre }}</div>
-                        <div><span>Matrícula:</span> {{ $alumno->matricula }} | <span>CURP:</span> {{ $alumno->curp }}</div>
-                        <div><span>Grado/Grupo:</span> {{ $alumno->grado_grupo }} | <span>Turno:</span> {{ $alumno->turno }}</div>
-                        <div><span>Ciclo Escolar:</span> {{ $activeCycle->nombre_formateado ?? '2026-2027' }}</div>
-                    </div>
-                </div>
-            </div>
+            <table>
+                <tr>
+                    <td class="logo-cell">
+                        @if($config->logo && file_exists(public_path($config->logo)))
+                            <?php
+                                $rutaLogo = public_path($config->logo);
+                                $tipo = mime_content_type($rutaLogo);
+                                $datos = base64_encode(file_get_contents($rutaLogo));
+                            ?>
+                            <img src="data:{{ $tipo }};base64,{{ $datos }}" alt="Logo Escuela">
+                        @endif
+                    </td>
+                    <td class="info-cell">
+                        <h1>{{ $config->nombre_escuela ?? 'Escuela Primaria' }}</h1>
+                        <div class="subtitulo">KARDEX DE CALIFICACIONES</div>
+                        <div class="datos">
+                            <div><span>Alumno:</span> {{ $alumno->apellidos }} {{ $alumno->nombre }}</div>
+                            <div><span>Matrícula:</span> {{ $alumno->matricula }} | <span>CURP:</span> {{ $alumno->curp }}</div>
+                            <div><span>Grado/Grupo:</span> {{ $alumno->grado_grupo }} | <span>Turno:</span> {{ $alumno->turno }}</div>
+                            <div><span>Ciclo Escolar:</span> {{ $activeCycle->nombre_formateado ?? '2026-2027' }}</div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
 
         <!-- HISTORIAL POR CICLOS -->
         @if($historial->isNotEmpty())
@@ -261,7 +282,7 @@
                 </table>
             @endforeach
         @else
-            <div style="text-align: center; padding: 40px; color: #666;">No hay calificaciones registradas para este alumno.</div>
+            <div style="text-align: center; padding: 30px; color: #666;">No hay calificaciones registradas para este alumno.</div>
         @endif
 
         <!-- FIRMAS -->

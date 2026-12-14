@@ -47,6 +47,22 @@ Sistema integral de gestión escolar desarrollado con **Laravel 13** y **Tailwin
 *   **Fichas de alumno**: simple, completa (con bitácora), solo historial
 *   Optimizado para DomPDF con data URI para imágenes
 
+### 📊 Kardex de Calificaciones
+
+*   **Historial académico por alumno**: agrupado por ciclo escolar → campo formativo → periodo (P1, P2, P3)
+*   **Promedios automáticos**: por campo formativo y promedio general por ciclo
+*   **Indicadores visuales**: calificaciones aprobatorias en verde, reprobatorias en rojo
+*   **Observaciones por periodo**: notas del docente asociadas a cada calificación
+*   **Impresión PDF**: generación de kardex en formato carta para entrega oficial
+    *   **Escudo de la escuela**: se muestra como imagen embebida (data URI) en el encabezado
+    *   **Encabezado en paralelo**: logo a la izquierda, datos de la escuela y alumno a la derecha (tabla HTML compatible con DomPDF)
+    *   **Márgenes de impresión**: `@page` con márgenes de 18mm superior, 15mm laterales e inferior, más padding de respaldo en el contenido
+    *   **Tamaños reducidos**: fuentes de 6.5pt a 12pt según elemento, optimizado para impresión oficial
+*   **Botón de imprimir**: desde la ficha del alumno (`/alumnos/{id}`) con botón "🖨️ Imprimir Kardex" que abre el PDF en nueva pestaña
+*   **Acceso directo**: desde la ficha del alumno con botón "📊 Ver Kardex"
+*   **Permiso requerido**: `ver calificaciones` (Spatie)
+*   **Ciclos escolares**: muestra TODOS los ciclos que tengan calificaciones capturadas para el alumno. Si solo aparece un ciclo, es porque solo existen calificaciones registradas para ese ciclo en la base de datos.
+
 ### 👨‍🏫 Gestión de Personal
 *   Registro de docentes y personal administrativo
 *   Datos personales, RFC, CURP, adscripción, puesto
@@ -56,6 +72,34 @@ Sistema integral de gestión escolar desarrollado con **Laravel 13** y **Tailwin
 *   Datos institucionales: nombre, CCT, zona escolar, sector, dirección, lema
 *   Logo de la escuela (subida de imagen)
 *   Nombre del director(a)
+
+### 📅 Gestión de Ciclos Escolares
+
+Los ciclos escolares se gestionan directamente en la base de datos (`school_cycles`). Por defecto el sistema incluye el ciclo **2026-2027** como activo.
+
+**Para agregar ciclos anteriores o futuros**, ejecuta comandos SQL directamente en MySQL:
+
+```sql
+-- Ciclo futuro (ejemplo 2027-2028)
+INSERT INTO school_cycles (nombre, activo, fecha_inicio, fecha_fin) VALUES
+('2027-2028', 0, '2027-08-01', '2028-07-31');
+
+-- Ciclo anterior (ejemplo 2025-2026)
+INSERT INTO school_cycles (nombre, activo, fecha_inicio, fecha_fin) VALUES
+('2025-2026', 0, '2025-08-01', '2026-07-31');
+```
+
+> **Solo un ciclo puede estar activo a la vez.** El modelo `SchoolCycle` asegura automáticamente que al marcar un ciclo como activo, los demás se desactiven.
+
+**Para activar un ciclo diferente** (desde phpMyAdmin o línea de comandos):
+
+```sql
+-- Desactivar todos y activar uno específico
+UPDATE school_cycles SET activo = 0;
+UPDATE school_cycles SET activo = 1 WHERE id = 1;  -- cambiar ID por el ciclo deseado
+```
+
+**Nota:** El kardex muestra **todos** los ciclos que tengan calificaciones capturadas para el alumno. Si solo aparece un ciclo, es porque solo existen calificaciones registradas para ese ciclo en la base de datos.
 
 ### 🔐 Roles y Permisos (Spatie)
 *   **Admin**: Acceso total al sistema
@@ -148,16 +192,21 @@ php artisan serve --host=0.0.0.0 --port=8000
 | **Comprobante HTML** | `/alumnos/{id}/comprobante` | `AlumnoController@comprobante` |
 | **Comprobante PDF** | `/alumnos/{id}/comprobante/pdf` | `AlumnoController@comprobantePdf` |
 | Ficha alumno | `/alumnos/{id}/print` | `AlumnoController@print` |
+| **Kardex alumno** | `/evaluaciones/kardex/{alumno}` | `EvaluationController@kardex` |
+| **Kardex PDF** | `/evaluaciones/kardex/{alumno}/pdf` | `EvaluationController@kardexPdf` |
 | **Tutores** | `/tutores` | `TutorController@index` |
 | **Personal** | `/personal` | `PersonalController@index` |
 | **Bitácora** | `/bitacora` | `BitacoraController@index` |
 | Ver entrada bitácora | `/bitacoras/{id}` | `BitacoraController@show` |
 | **Listados** | `/listados` | `ListadoController@index` |
 | **Configuración** | `/configuracion` | `ConfiguracionController@index` |
+| **Ciclos Escolares** | `/ciclos-escolares` | `SchoolCycleController@index` |
+| **Kardex alumno** | `/evaluaciones/kardex/{alumno}` | `EvaluationController@kardex` |
+| **Kardex PDF** | `/evaluaciones/kardex/{alumno}/pdf` | `EvaluationController@kardexPdf` |
 
 ---
 
-## 🖨️ Generación de PDFs (Comprobante de Inscripción)
+## 🖨️ Generación de PDFs
 
 El sistema genera **comprobantes de inscripción en 2 copias** en una sola hoja **Carta Landscape**:
 
@@ -282,6 +331,50 @@ php artisan test
 4.  **Permisos**: `storage/` y `bootstrap/cache/` escribibles por `www-data`
 5.  **Logs**: Revisar `storage/logs/laravel.log` regularmente
 6.  **Queue workers**: Configurar supervisor para colas en background
+
+---
+
+## ✅ Estado de Módulos y Recomendaciones
+
+### Módulos Funcionando (Operativos)
+
+| Módulo | Estado | Descripción |
+|--------|--------|-------------|
+| **Autenticación** | ✅ Operativo | Login con email/password, logout, regeneración de sesión |
+| **Gestión de Alumnos** | ✅ Operativo | CRUD completo, búsqueda, filtros, estado regular/baja, reactivación |
+| **Gestión de Tutores** | ✅ Operativo | CRUD, vinculación alumno-tutor, tutor responsable, búsqueda AJAX |
+| **Gestión de Personal** | ✅ Operativo | CRUD de docentes y administrativo |
+| **Bitácora Escolar** | ✅ Operativo | Registro de eventos con categorías, auditoría automática (Observers) |
+| **Listados e Impresión** | ✅ Operativo | Listados por grupo/general, comprobantes de inscripción y baja |
+| **Configuración Escuela** | ✅ Operativo | Datos institucionales, logo, nombre del director |
+| **Dashboard / Panel de Control** | ✅ Operativo | Estadísticas generales por rol (Admin/Director/Administrativo), acceso limitado para Docente y PAAE |
+| **Ciclos Escolares** | ✅ Operativo | CRUD completo vía UI (`/ciclos-escolares`), uno activo a la vez |
+| **Kardex de Calificaciones** | ✅ Operativo | Historial por ciclo/campo/periodo, PDF con logo, encabezado paralelo, márgenes, botón de imprimir |
+| **Roles y Permisos** | ✅ Operativo | Spatie Laravel Permission, 37 permisos, 6 roles definidos |
+| **Auditoría Automática** | ✅ Operativo | Observers en Alumno, Tutor, Personal (created/updated/deleted/restored) |
+
+### Módulos Sugeridos para Desarrollar Futuramente
+
+| Módulo | Prioridad | Descripción |
+|--------|-----------|-------------|
+| **Reportes académicos** | Alta | Generar reportes de promedios por grupo, grado, periodo o ciclo escolar en PDF/Excel. |
+| **Interfaz de Permisos de Alumnos** | Alta | Actualmente el enlace existe en el menú pero no funciona. Crear UI para gestionar permisos de salida/entrada de alumnos. |
+| **Interfaz de Permisos de Personal** | Alta | Actualmente el enlace existe en el menú pero no funciona. Crear UI para gestionar permisos de personal docente/administrativo. |
+| **Oficios de Comisión** | Alta | Actualmente el enlace existe en el menú pero no funciona. Crear módulo para generar oficios de comisión escolar. |
+| **Docentes: estadísticas de su grupo** | Media | Implementar relación docente-grupo para que los docentes vean solo estadísticas de sus alumnos asignados. |
+| **Notificaciones** | Media | Envío de emails o alertas para tutores (calificaciones bajas, bajas escolares, eventos de bitácora). |
+| **Módulo de Inventario** | Media | Gestión de materiales escolares, equipos, recursos (permisos ya existen en el seeder). |
+| **Asistencia escolar** | Media | Registro de asistencia diaria por alumno con reportes de inasistencias. |
+| **API REST** | Baja | Exponer endpoints para integración con otras aplicaciones móviles o sistemas externos. |
+| **Tests automatizados** | Baja | Agregar PHPUnit/Pest para cubrir rutas críticas (login, calificaciones, CRUD de alumnos). |
+
+### Crédenciales de Acceso (Entorno de Desarrollo)
+
+- **Email:** `admin@cucuhtemoc.com`
+- **Password:** `123456`
+- **Rol:** Administrador (acceso total, 37 permisos)
+
+> ⚠️ Cambia estas credenciales en producción.
 
 ---
 

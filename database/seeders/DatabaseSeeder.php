@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             FormativeFieldSeeder::class,
+            KardexSeeder::class,
         ]);
     }
 }

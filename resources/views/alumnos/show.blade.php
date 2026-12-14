@@ -1,11 +1,18 @@
 <x-app-layout>
     <x-slot name="header">
+    <x-breadcrumbs :items="[
+        ['url' => route('dashboard'), 'label' => 'Inicio'],
+        ['url' => route('alumnos.index'), 'label' => 'Alumnos'],
+        ['label' => 'Detalle del Alumno'],
+    ]" />
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 👤 Detalle del Alumno
             </h2>
             <div class="flex gap-2">
-                <a href="{{ route('alumnos.comprobante', $alumno->id) }}" target="_blank" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Comprobante de Inscripción">
+            <a href="{{ route('alumnos.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
+                ← Volver
+            </a>                <a href="{{ route('alumnos.comprobante', $alumno->id) }}" target="_blank" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Comprobante de Inscripción">
                     📄 Comprobante Inscripción
                 </a>
                 
@@ -35,6 +42,13 @@
                 <a href="{{ route('alumnos.edit', $alumno->id) }}" class="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                     ✏️ Editar
                 </a>
+
+                @can('ver calificaciones')
+                <a href="{{ route('evaluaciones.kardex', $alumno) }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
+                    📊 Ver Kardex
+                </a>
+                @endcan
+
                 <a href="{{ route('alumnos.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                     ← Volver
                 </a>
