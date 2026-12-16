@@ -157,7 +157,7 @@ class AlumnoController extends Controller
      */
     public function show($id)
     {
-        $alumno = Alumno::with(['tutores', 'bitacoras.user'])->findOrFail($id);
+        $alumno = Alumno::with(['tutores', 'bitacoras.user', 'foto'])->findOrFail($id);
         return view('alumnos.show', compact('alumno'));
     }
 
@@ -249,7 +249,7 @@ class AlumnoController extends Controller
  */
     public function print(Request $request, $id)
     {
-        $alumno = Alumno::with(['tutores', 'bitacoras.user'])->findOrFail($id);
+        $alumno = Alumno::with(['tutores', 'bitacoras.user', 'foto'])->findOrFail($id);
         
         $tipo = $request->input('tipo', 'simple'); 
 
@@ -463,5 +463,99 @@ class AlumnoController extends Controller
 
         return redirect()->route('alumnos.show', $alumno->id)
                          ->with('success', 'Alumno reactivado correctamente. Ahora tiene estatus "Regular".');
+    }
+
+    /** Subir foto de alumno desde cámara (base64) o archivo tradicional */
+    public function subirFoto(Request $request, $id)
+    {
+        $alumno = Alumno::findOrFail($id);
+
+        $request->validate([
+            'foto_data' => 'nullable|string',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        // Caso 1: Subida tradicional mediante input de archivo
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $nombreArchivo = 'alumno_' . $alumno->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $storageDir = storage_path('app/public/alumnos/fotos');
+            if (!is_dir($storageDir)) {
+                mkdir($storageDir, 0755, true);
+            }
+            $rutaRelativa = 'alumnos/fotos/' . $nombreArchivo;
+            $rutaCompleta = storage_path('app/public/' . $rutaRelativa);
+            $file->move($rutaCompleta->getParent(), $nombreArchivo);
+
+            $tamañoKb = ceil(filesize($rutaCompleta) / 1024);
+
+            $alumno->foto()->delete();
+
+            $foto = $alumno->foto()->create([
+                'fotografiable_type' => Alumno::class,
+                'fotografiable_id' => $alumno->id,
+                'ruta' => $rutaRelativa,
+                'nombre_original' => $file->getClientOriginalName(),
+                'tamaño_kb' => $tamañoKb,
+                'ancho' => $file->getWidth() ?? 450,
+                'alto' => $file->getHeight() ?? 600,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Foto guardada correctamente',
+                'foto_url' => $foto->url,
+                'tamaño_kb' => $tamañoKb,
+            ]);
+        }
+
+        // Caso 2: Subida desde cámara (base64)
+        $request->validate([
+            'foto_data' => 'required|string',
+        ]);
+
+        $dataUrl = $request->foto_data;
+        if (!preg_match('/^data:image\/jpeg;base64,/', $dataUrl)) {
+            return response()->json(['success' => false, 'message' => 'Formato de imagen inválido'], 400);
+        }
+
+        $base64 = str_replace('data:image/jpeg;base64,', '', $dataUrl);
+        $imageData = base64_decode($base64);
+
+        if ($imageData === false) {
+            return response()->json(['success' => false, 'message' => 'No se pudo decodificar la imagen'], 400);
+        }
+
+        $storageDir = storage_path('app/public/alumnos/fotos');
+        if (!is_dir($storageDir)) {
+            mkdir($storageDir, 0755, true);
+        }
+
+        $nombreArchivo = 'alumno_' . $alumno->id . '_' . time() . '.jpg';
+        $rutaRelativa = 'alumnos/fotos/' . $nombreArchivo;
+        $rutaCompleta = storage_path('app/public/' . $rutaRelativa);
+
+        file_put_contents($rutaCompleta, $imageData);
+
+        $tamañoKb = ceil(filesize($rutaCompleta) / 1024);
+
+        $alumno->foto()->delete();
+
+        $foto = $alumno->foto()->create([
+            'fotografiable_type' => Alumno::class,
+            'fotografiable_id' => $alumno->id,
+            'ruta' => $rutaRelativa,
+            'nombre_original' => 'captura_' . date('Ymd_His') . '.jpg',
+            'tamaño_kb' => $tamañoKb,
+            'ancho' => 450,
+            'alto' => 600,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Foto guardada correctamente',
+            'foto_url' => $foto->url,
+            'tamaño_kb' => $tamañoKb,
+        ]);
     }
 }

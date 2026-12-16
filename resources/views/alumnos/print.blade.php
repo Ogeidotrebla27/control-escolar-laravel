@@ -105,47 +105,54 @@
         </div>
     @endif
 
-    @if($tipo != 'historial')
-        <div class="datos-principales">
-            <div class="foto">
-                @if($alumno->foto && file_exists(public_path($alumno->foto)))
-                    <img src="{{ public_path($alumno->foto) }}" alt="Foto">
-                @endif
-            </div>
-            <div class="info">
-                <p class="nombre">{{ $alumno->nombre }} {{ $alumno->apellidos }}</p>
-                <p style="font-size: 10px; color: #6c757d;">{{ $alumno->grado }}° "{{ $alumno->grupo }}" - Turno {{ $alumno->turno }}</p>
-                <p style="font-size: 9px; margin-top: 4px;"><strong>CURP:</strong> {{ $alumno->curp }}</p>
-                <p style="font-size: 9px;"><strong>Matrícula:</strong> {{ $alumno->matricula ?? '—' }}</p>
-            </div>
+    <!-- FOTO SIEMPRE VISIBLE -->
+    <div class="datos-principales">
+        <div class="foto">
+            @if($alumno->foto_url)
+                <img src="{{ asset($alumno->foto_url) }}" alt="Foto">
+            @endif
         </div>
-        
-        <div class="separador"></div>
+        @if($tipo != 'historial')
+        <div class="info">
+            <p class="nombre">{{ $alumno->nombre }} {{ $alumno->apellidos }}</p>
+            <p style="font-size: 10px; color: #6c757d;">{{ $alumno->grado }}° "{{ $alumno->grupo }}" - Turno {{ $alumno->turno }}</p>
+            <p style="font-size: 9px; margin-top: 4px;"><strong>CURP:</strong> {{ $alumno->curp }}</p>
+            <p style="font-size: 9px;"><strong>Matrícula:</strong> {{ $alumno->matricula ?? '—' }}</p>
+        </div>
+        @endif
+    </div>
 
-        <div class="cuerpo">
-            <div class="col">
-                <div class="seccion">
-                    <div class="titulo">Datos Personales</div>
-                    <div class="campo"><span class="label">Fecha Nacimiento</span><span class="valor">{{ $alumno->fecha_nacimiento }}</span></div>
-                    <div class="campo"><span class="label">Domicilio</span><span class="valor">{{ $alumno->domicilio ?? '—' }}</span></div>
-                </div>
-                <div class="seccion">
-                    <div class="titulo">Datos Médicos</div>
-                    <div class="campo"><span class="label">Alergias</span><span class="valor">{{ $alumno->alergias ?? 'Ninguna' }}</span></div>
-                </div>
+    @if($tipo == 'historial')
+    <div class="separador"></div>
+    @endif
+
+    @if($tipo != 'historial')
+    <div class="separador"></div>
+
+    <div class="cuerpo">
+        <div class="col">
+            <div class="seccion">
+                <div class="titulo">Datos Personales</div>
+                <div class="campo"><span class="label">Fecha Nacimiento</span><span class="valor">{{ $alumno->fecha_nacimiento }}</span></div>
+                <div class="campo"><span class="label">Domicilio</span><span class="valor">{{ $alumno->domicilio ?? '—' }}</span></div>
             </div>
-            <div class="col">
-                <div class="seccion">
-                    <div class="titulo">Tutores</div>
-                    @foreach($alumno->tutores as $tutor)
-                        <div class="tutor-item">
-                            <div class="nombre">{{ $tutor->apellidos }} {{ $tutor->nombre }}</div>
-                            <div style="font-size: 8px; color: #6c757d;">{{ $tutor->pivot->tipo_relacion }} | Tel: {{ $tutor->telefono ?? '—' }}</div>
-                        </div>
-                    @endforeach
-                </div>
+            <div class="seccion">
+                <div class="titulo">Datos Médicos</div>
+                <div class="campo"><span class="label">Alergias</span><span class="valor">{{ $alumno->alergias ?? 'Ninguna' }}</span></div>
             </div>
         </div>
+        <div class="col">
+            <div class="seccion">
+                <div class="titulo">Tutores</div>
+                @foreach($alumno->tutores as $tutor)
+                    <div class="tutor-item">
+                        <div class="nombre">{{ $tutor->apellidos }} {{ $tutor->nombre }}</div>
+                        <div style="font-size: 8px; color: #6c757d;">{{ $tutor->pivot->tipo_relacion }} | Tel: {{ $tutor->telefono ?? '—' }}</div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
     @endif
 
     <!-- HISTORIAL DE BITÁCORA (SOLO SI ES 'completa' O 'historial') -->

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ConfiguracionController;
+use App\Http\Controllers\PersonalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\TutorController;
@@ -80,6 +81,12 @@ Route::get('/alumnos/{id}/comprobante-baja/pdf', [AlumnoController::class, 'comp
 // Reactivación (dar de alta)
 Route::post('/alumnos/{id}/reactivar', [AlumnoController::class, 'reactivar'])->name('alumnos.reactivar')->middleware('auth');
 
+// Ruta para subir foto de alumno desde cámara (AJAX)
+Route::post('/alumnos/{id}/foto', [AlumnoController::class, 'subirFoto'])->name('alumnos.subirFoto')->middleware('auth');
+
+    // Ruta para subir foto de personal desde cámara (AJAX)
+    Route::post('/personal/{id}/foto', [PersonalController::class, 'subirFoto'])->name('personal.subirFoto')->middleware('auth');
+
 // Ahora sí, el resource
 Route::resource('alumnos', AlumnoController::class)->middleware('auth');
 
@@ -93,6 +100,7 @@ Route::resource('tutores', TutorController::class)->middleware('auth');
 // RUTAS DE PERSONAL
 // ==========================================
 Route::get('/personal/buscar', [\App\Http\Controllers\PersonalController::class, 'buscar'])->name('personal.buscar')->middleware('auth');
+Route::get('/personal/{id}/print', [PersonalController::class, 'print'])->name('personal.print')->middleware('auth');
 Route::resource('personal', \App\Http\Controllers\PersonalController::class)->middleware('auth');
 
 // ==========================================

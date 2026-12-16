@@ -74,6 +74,23 @@ class Personal extends Model
         return $this->morphMany(Bitacora::class, 'entidad');
     }
 
+
+    /** Foto del personal (polimórfica) */
+    public function foto()
+    {
+        return $this->morphOne(Foto::class, 'fotografiable');
+    }
+
+    /** URL de la foto (desde relación polimórfica) */
+    public function getFotoUrlAttribute(): ?string
+    {
+        $fotoRel = $this->foto()->first();
+        if ($fotoRel) {
+            return $fotoRel->url;
+        }
+        return null;
+    }
+
     // ==========================================
     // ACCESORES
     // ==========================================

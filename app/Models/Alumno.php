@@ -242,6 +242,19 @@ public function setContactoEmergenciaNombreAttribute($value)
         return $this->morphOne(Foto::class, 'fotografiable');
     }
 
+    /** URL de la foto (desde relación polimórfica o columna legacy) */
+    public function getFotoUrlAttribute(): ?string
+    {
+        $fotoRel = $this->foto()->first();
+        if ($fotoRel) {
+            return $fotoRel->url;
+        }
+        if ($this->attributes['foto'] ?? null) {
+            return asset($this->attributes['foto']);
+        }
+        return null;
+    }
+
     // ==========================================
     // RELACIONES DE CALIFICACIONES
     // ==========================================

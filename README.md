@@ -73,6 +73,23 @@ Sistema integral de gestión escolar desarrollado con **Laravel 13** y **Tailwin
 *   Logo de la escuela (subida de imagen)
 *   Nombre del director(a)
 
+### 📱 PWA (Progressive Web App) — Fase 2
+*   `public/manifest.json`: name "Control Escolar Cuauhtémoc", short_name "Escolar", display "standalone", íconos 192×192 y 512×512, shortcuts a "Buscar Alumno" y "Escanear QR".
+*   `public/sw.js`: Service Worker con estrategia **Cache First** para assets estáticos (CSS, JS, imágenes, fuentes) y **Network Only** para rutas dinámicas de Laravel.
+*   `resources/views/offline.blade.php`: Vista de fallback sin conexión con reintento automático cada 10s y detección del evento `online`.
+*   Meta etiquetas PWA y registro del Service Worker en `resources/views/layouts/app.blade.php`.
+*   Ruta `GET /offline` para servir la vista offline sin autenticación.
+
+### 📸 Captura de Fotografía Infantil — Fase 3
+*   `resources/views/components/camera-capture.blade.php`: Componente reutilizable con `navigator.mediaDevices.getUserMedia()`, selector de cámara (frontal/trasera/webcam), guía visual 3:4, procesamiento en `<canvas>` (450×600px, JPEG 80%, <80KB), previsualización y subida.
+*   Soporte dual: captura por cámara **y** subida de archivo tradicional (para fotos digitales o escaneadas).
+*   Endpoint `POST /alumnos/{id}/foto` y `POST /personal/{id}/foto` para guardar en `storage/app/public/alumnos/fotos/` (o `personal/fotos/`) con eliminación de foto previa.
+*   Modelo `Alumno` y `Personal` con relación polimórfica `foto()` y accessor `foto_url`.
+*   Tabla `fotos` con relación polimórfica `morphOne(Foto::class, 'fotografiable')`.
+*   Enlace simbólico `public/storage` → `storage/app/public`.
+*   Integrado en: `alumnos/show.blade.php`, `alumnos/edit.blade.php`, `personal/show.blade.php`, `personal/edit.blade.php`.
+*   **Nota:** La cámara solo está en vistas `edit` (no en `create`) porque en creación el registro aún no tiene ID para asociar la foto.
+
 ### 📅 Gestión de Ciclos Escolares
 
 Los ciclos escolares se gestionan directamente en la base de datos (`school_cycles`). Por defecto el sistema incluye el ciclo **2026-2027** como activo.
@@ -192,11 +209,15 @@ php artisan serve --host=0.0.0.0 --port=8000
 | **Comprobante HTML** | `/alumnos/{id}/comprobante` | `AlumnoController@comprobante` |
 | **Comprobante PDF** | `/alumnos/{id}/comprobante/pdf` | `AlumnoController@comprobantePdf` |
 | Ficha alumno | `/alumnos/{id}/print` | `AlumnoController@print` |
+| Ficha personal | `/personal/{id}/print` | `PersonalController@print` |
 | **Kardex alumno** | `/evaluaciones/kardex/{alumno}` | `EvaluationController@kardex` |
 | **Kardex PDF** | `/evaluaciones/kardex/{alumno}/pdf` | `EvaluationController@kardexPdf` |
 | **Tutores** | `/tutores` | `TutorController@index` |
 | **Personal** | `/personal` | `PersonalController@index` |
 | **Bitácora** | `/bitacora` | `BitacoraController@index` |
+| **Subir foto alumno** | `POST /alumnos/{id}/foto` | `AlumnoController@subirFoto` |
+| **Subir foto personal** | `POST /personal/{id}/foto` | `PersonalController@subirFoto` |
+| **Offline (PWA)** | `/offline` | (sin autenticación) |
 | Ver entrada bitácora | `/bitacoras/{id}` | `BitacoraController@show` |
 | **Listados** | `/listados` | `ListadoController@index` |
 | **Configuración** | `/configuracion` | `ConfiguracionController@index` |
@@ -352,6 +373,8 @@ php artisan test
 | **Kardex de Calificaciones** | ✅ Operativo | Historial por ciclo/campo/periodo, PDF con logo, encabezado paralelo, márgenes, botón de imprimir |
 | **Roles y Permisos** | ✅ Operativo | Spatie Laravel Permission, 37 permisos, 6 roles definidos |
 | **Auditoría Automática** | ✅ Operativo | Observers en Alumno, Tutor, Personal (created/updated/deleted/restored) |
+| **PWA (Progressive Web App)** | ✅ Operativo | manifest.json, Service Worker (Cache First/Network Only), vista offline, meta etiquetas Apple/Android, instalación como app standalone |
+| **Captura de Fotografía Infantil** | ✅ Operativo | Cámara + archivo tradicional, procesamiento 450×600px JPEG 80%, relación polimórfica fotos, integrado en fichas y editar de alumnos y personal |
 
 ### Módulos Sugeridos para Desarrollar Futuramente
 

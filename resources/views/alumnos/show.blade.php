@@ -64,8 +64,8 @@
                     <!-- ENCABEZADO CON FOTO -->
                     <div class="flex flex-col md:flex-row gap-6 border-b pb-6 mb-6">
                         <div class="flex-shrink-0 text-center">
-                            @if($alumno->foto && file_exists(public_path($alumno->foto)))
-                                <img src="{{ asset($alumno->foto) }}" alt="Foto" 
+                            @if($alumno->foto_url)
+                                <img src="{{ $alumno->foto_url }}" alt="Foto" 
                                      class="w-32 h-40 object-cover border-2 border-blue-900 rounded-lg mx-auto">
                             @else
                                 <div class="w-32 h-40 bg-gray-100 border-2 border-blue-900 rounded-lg flex items-center justify-center mx-auto">
@@ -101,6 +101,8 @@
                             </div>
                         </div>
                     </div>
+
+
 
                     <!-- INFORMACIÓN DE BAJA (si aplica) -->
                     @if($alumno->estatus === 'Baja')
@@ -300,7 +302,21 @@
                             ← Volver al Listado
                         </a>
                     </div>
-                </div>
+                    <style>
+        @media print {
+            .no-print, header, nav, .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+            }
+            .bg-white {
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
+    </style>
+</div>
             </div>
         </div>
     </div>
@@ -322,3 +338,4 @@
             });
     }
 </script>
+

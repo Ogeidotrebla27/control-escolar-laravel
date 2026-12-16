@@ -31,26 +31,26 @@
 
 ## 3. Fases de Implementación
 
-### Fase 1: UI/UX Responsiva y Navegación Standalone (PWA Ready)
+### Fase 1: UI/UX Responsiva y Navegación Standalone (PWA Ready) — [x] COMPLETADA
 *Objetivo: Interfaz fluida en celulares y tablets sin depender de la barra o botones del navegador.*
-- [ ] Auditar el layout principal (`resources/views/layouts/`) e implementar menú lateral colapsable en escritorio y menú cajón (*drawer*) o barra inferior en móviles.
-- [ ] Asegurar que todas las tablas de datos tengan desplazamiento horizontal (`overflow-x-auto`) en pantallas chicas.
-- [ ] Incorporar botones visibles de **"Volver / Regresar"** y migas de pan (*breadcrumbs*) en las vistas internas.
-- [ ] Agregar indicadores visuales de carga (*spinners* y bloqueo de botones al enviar) en formularios para evitar envíos duplicados en zonas con señal Wi-Fi débil.
+- [x] Auditar el layout principal (`resources/views/layouts/`) e implementar menú lateral colapsable en escritorio y menú cajón (*drawer*) en móviles.
+- [x] Verificar que todas las tablas de datos tengan desplazamiento horizontal (`overflow-x-auto`) en pantallas chicas (ya existían en todas las tablas principales).
+- [x] Incorporar botones visibles de **"Volver / Regresar"** y migas de pan (*breadcrumbs*) en las vistas internas (alumnos, tutores, personal, listados, evaluaciones, bitácoras).
+- [x] Agregar indicadores visuales de carga (*spinners* y bloqueo de botones al enviar) en formularios para evitar envíos duplicados en zonas con señal Wi-Fi débil.
 
-### Fase 2: Configuración Core PWA
+### Fase 2: Configuración Core PWA — [x] COMPLETADA
 *Objetivo: Instalación directa como App en Android, iOS, Chromebooks y Windows.*
-- [ ] Crear `public/manifest.json` (`name`: `"Control Escolar Cuauhtémoc"`, `short_name`: `"Escolar"`, `display`: `"standalone"`, íconos `192x192` y `512x512`, y *shortcuts* a "Buscar Alumno" y "Escanear QR").
-- [ ] Crear `public/sw.js` (Service Worker) con estrategia **Cache First** exclusivamente para assets estáticos (CSS, JS, fuentes, logos) y **Network Only** para rutas dinámicas y formularios de Laravel.
-- [ ] Crear vista `resources/views/offline.blade.php` para notificar claramente si se pierde conexión temporal con el servidor local.
-- [ ] Enlazar `manifest.json`, meta etiquetas Apple/Android y registro del Service Worker en el layout Blade principal.
+- [x] Crear `public/manifest.json` (`name`: `"Control Escolar Cuauhtémoc"`, `short_name`: `"Escolar"`, `display`: `"standalone"`, íconos `192x192` y `512x512`, y *shortcuts* a "Buscar Alumno" y "Escanear QR").
+- [x] Crear `public/sw.js` (Service Worker) con estrategia **Cache First** exclusivamente para assets estáticos (CSS, JS, fuentes, logos) y **Network Only** para rutas dinámicas y formularios de Laravel.
+- [x] Crear vista `resources/views/offline.blade.php` para notificar claramente si se pierde conexión temporal con el servidor local.
+- [x] Enlazar `manifest.json`, meta etiquetas Apple/Android y registro del Service Worker en el layout Blade principal.
 
 ### Fase 3: Módulo de Captura de Fotografía Infantil
 *Objetivo: Tomar, recortar, comprimir y asociar fotos a cada alumno desde cualquier dispositivo.*
-- [ ] Verificar/agregar columna `foto_path` en la tabla `alumnos` (y crear enlace simbólico `php artisan storage:link`).
-- [ ] Crear componente reutilizable Blade/JS (`camera-capture.blade.php`) con selector de cámara (Frontal / Trasera / Webcam), guía visual 3:4 en pantalla y procesamiento/compresión en `<canvas>` (`450x600 px`, JPEG 0.8).
-- [ ] Crear endpoint en controlador para guardar la foto en `storage/app/public/alumnos/fotos/`, eliminando la foto anterior si existía.
-- [ ] Integrar captura de foto en la **Ficha del Alumno** y en un módulo de **Captura Rápida** (buscador por nombre/CURP -> captura -> siguiente).
+- [x] Verificar/agregar columna `foto_path` en la tabla `alumnos` (y crear enlace simbólico `php artisan storage:link`).
+- [x] Crear componente reutilizable Blade/JS (`camera-capture.blade.php`) con selector de cámara (Frontal / Trasera / Webcam), guía visual 3:4 en pantalla y procesamiento/compresión en `<canvas>` (`450x600 px`, JPEG 0.8).
+- [x] Crear endpoint en controlador para guardar la foto en `storage/app/public/alumnos/fotos/`, eliminando la foto anterior si existía.
+- [x] Integrar captura de foto en la **Ficha del Alumno** y en un módulo de **Captura Rápida** (buscador por nombre/CURP -> captura -> siguiente).
 
 ### Fase 4: Credenciales, Constancias (DomPDF) y Validación QR
 *Objetivo: Generar documentos oficiales listos para imprimir con código QR verificable.*

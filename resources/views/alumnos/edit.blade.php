@@ -29,6 +29,27 @@
                         </div>
                     @endif
 
+                    <!-- CAPTURA DE FOTO INFANTIL -->
+                    <div class="mb-6">
+                        <h4 class="text-lg font-bold text-gray-800 border-b pb-2 mb-3 flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            📸 Captura de Fotografía
+                        </h4>
+                        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                            @can('crear alumnos')
+                                <div data-upload-url="{{ route('alumnos.subirFoto', $alumno->id) }}" data-csrf-token="{{ csrf_token() }}">
+                            <x-camera-capture />
+                        </div>
+                            @else
+                                <div class="text-center py-4 text-gray-500">
+                                    <p>No tienes permisos para capturar fotografías.</p>
+                                </div>
+                            @endcan
+                        </div>
+                    </div>
+
                     <form action="{{ route('alumnos.update', $alumno->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
@@ -184,9 +205,9 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-gray-700 font-semibold mb-2">Foto del Alumno</label>
-                                    @if($alumno->foto && file_exists(public_path($alumno->foto)))
+                                    @if($alumno->foto_url)
                                         <div class="mb-2">
-                                            <img src="{{ asset($alumno->foto) }}" alt="Foto actual" class="h-20 w-16 object-cover border rounded">
+                                            <img src="{{ $alumno->foto_url }}" alt="Foto actual" class="h-20 w-16 object-cover border rounded">
                                         </div>
                                     @endif
                                     <input type="file" name="foto" accept="image/*" class="w-full border border-gray-300 rounded-lg px-4 py-2">
@@ -438,5 +459,5 @@
                 }
             }));
         });
-    </script>
+    
 </x-app-layout>

@@ -123,8 +123,15 @@ class PersonalController extends Controller
 
     public function show($id)
     {
-        $personal = Personal::with(['user', 'creador', 'actualizador', 'bitacoras.user'])->findOrFail($id);
+        $personal = Personal::with(['user', 'creador', 'actualizador', 'bitacoras.user', 'foto'])->findOrFail($id);
         return view('personal.show', compact('personal'));
+    }
+
+    public function print(Request $request, $id)
+    {
+        $personal = Personal::with(['user', 'creador', 'actualizador', 'bitacoras.user', 'foto'])->findOrFail($id);
+        $tipo = $request->input('tipo', 'simple');
+        return view('personal.print', compact('personal', 'tipo'));
     }
 
     public function edit($id)
@@ -199,6 +206,100 @@ class PersonalController extends Controller
                          ->with('success', 'Personal eliminado correctamente (papelera).');
     }
 
+
+    /** Subir foto de personal desde cámara (base64) o archivo tradicional */
+    public function subirFoto(Request $request, $id)
+    {
+        $personal = Personal::findOrFail($id);
+
+        $request->validate([
+            'foto_data' => 'nullable|string',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        // Caso 1: Subida tradicional mediante input de archivo
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $nombreArchivo = 'personal_' . $personal->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $storageDir = storage_path('app/public/personal/fotos');
+            if (!is_dir($storageDir)) {
+                mkdir($storageDir, 0755, true);
+            }
+            $rutaRelativa = 'personal/fotos/' . $nombreArchivo;
+            $rutaCompleta = storage_path('app/public/' . $rutaRelativa);
+            $file->move($rutaCompleta->getParent(), $nombreArchivo);
+
+            $tamañoKb = ceil(filesize($rutaCompleta) / 1024);
+
+            $personal->foto()->delete();
+
+            $foto = $personal->foto()->create([
+                'fotografiable_type' => Personal::class,
+                'fotografiable_id' => $personal->id,
+                'ruta' => $rutaRelativa,
+                'nombre_original' => $file->getClientOriginalName(),
+                'tamaño_kb' => $tamañoKb,
+                'ancho' => $file->getWidth() ?? 450,
+                'alto' => $file->getHeight() ?? 600,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Foto guardada correctamente',
+                'foto_url' => $foto->url,
+                'tamaño_kb' => $tamañoKb,
+            ]);
+        }
+
+        // Caso 2: Subida desde cámara (base64)
+        $request->validate([
+            'foto_data' => 'required|string',
+        ]);
+
+        $dataUrl = $request->foto_data;
+        if (!preg_match('/^data:image\/jpeg;base64,/', $dataUrl)) {
+            return response()->json(['success' => false, 'message' => 'Formato de imagen inválido'], 400);
+        }
+
+        $base64 = str_replace('data:image/jpeg;base64,', '', $dataUrl);
+        $imageData = base64_decode($base64);
+
+        if ($imageData === false) {
+            return response()->json(['success' => false, 'message' => 'No se pudo decodificar la imagen'], 400);
+        }
+
+        $storageDir = storage_path('app/public/personal/fotos');
+        if (!is_dir($storageDir)) {
+            mkdir($storageDir, 0755, true);
+        }
+
+        $nombreArchivo = 'personal_' . $personal->id . '_' . time() . '.jpg';
+        $rutaRelativa = 'personal/fotos/' . $nombreArchivo;
+        $rutaCompleta = storage_path('app/public/' . $rutaRelativa);
+
+        file_put_contents($rutaCompleta, $imageData);
+
+        $tamañoKb = ceil(filesize($rutaCompleta) / 1024);
+
+        $personal->foto()->delete();
+
+        $foto = $personal->foto()->create([
+            'fotografiable_type' => Personal::class,
+            'fotografiable_id' => $personal->id,
+            'ruta' => $rutaRelativa,
+            'nombre_original' => 'captura_' . date('Ymd_His') . '.jpg',
+            'tamaño_kb' => $tamañoKb,
+            'ancho' => 450,
+            'alto' => 600,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Foto guardada correctamente',
+            'foto_url' => $foto->url,
+            'tamaño_kb' => $tamañoKb,
+        ]);
+    }
     /**
      * Buscar personal para autocompletado (AJAX)
      */
