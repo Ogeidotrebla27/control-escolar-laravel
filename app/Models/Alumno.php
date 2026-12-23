@@ -55,6 +55,9 @@ class Alumno extends Model
         // Multimedia
         'foto',
         
+        // Validación QR
+        'token_validacion',
+
         // Auditoría
         'user_id',
     ];

@@ -131,6 +131,9 @@ class AlumnoController extends Controller
             $data['pdf_documentos'] = 'uploads/alumnos/documentos/' . $nombreArchivo;
         }
 
+        // Generar token de validación único para QR de credencial/constancia
+        $data['token_validacion'] = bin2hex(random_bytes(16));
+
         $alumno = Alumno::create($data);
 
         // Guardar tutores (relaci\u00f3n many-to-many con datos pivote)

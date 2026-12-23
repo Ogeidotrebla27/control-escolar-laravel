@@ -375,6 +375,13 @@ php artisan test
 | **Auditoría Automática** | ✅ Operativo | Observers en Alumno, Tutor, Personal (created/updated/deleted/restored) |
 | **PWA (Progressive Web App)** | ✅ Operativo | manifest.json, Service Worker (Cache First/Network Only), vista offline, meta etiquetas Apple/Android, instalación como app standalone |
 | **Captura de Fotografía Infantil** | ✅ Operativo | Cámara + archivo tradicional, procesamiento 450×600px JPEG 80%, relación polimórfica fotos, integrado en fichas y editar de alumnos y personal |
+| **Credenciales, Constancias y Validación QR** | ✅ Operativo | Credencial CR80 alumno y personal con frente/reverso, constancia de estudios y laboral con firma/sello, vista pública `/validar/{token}`, QR incrustado en PDFs |
+
+#### Observaciones Pendientes (Fase 4)
+1. **Escudo y datos en mismo nivel**: En credenciales y constancias, el escudo se muestra arriba de los datos institucionales. Deben mostrarse lado a lado (mismo nivel horizontal).
+2. **Foto y datos en credenciales**: La foto y los datos del alumno/personal están desperdiciando espacio. Foto debe ir a la izquierda y los datos a la derecha, en el mismo nivel, para que quepan dentro del borde de la credencial CR80.
+3. **Firma y sello en mismo nivel**: En el área de validación (reverso de credenciales), la línea de firma y el sello institucional deben ir uno al lado del otro horizontalmente, no uno debajo del otro.
+4. **Márgenes en constancias**: En las constancias (estudios y laboral), los márgenes de página no se aplican correctamente y el texto llega hasta el borde de la hoja tamaño carta.
 
 ### Módulos Sugeridos para Desarrollar Futuramente
 

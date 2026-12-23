@@ -49,7 +49,15 @@
                 </a>
                 @endcan
 
-                <a href="{{ route('alumnos.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
+                <!-- Credenciales y Constancias -->
+                <a href="{{ route('alumnos.credencial.pdf', $alumno->id) }}" target="_blank" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition" title="Descargar Credencial Escolar">
+                    🎓 Credencial
+                </a>
+                <a href="{{ route('alumnos.constancia.pdf', $alumno->id) }}" target="_blank" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition" title="Descargar Constancia de Estudios">
+                    📜 Constancia
+                </a>
+
+                <a href="{{ route('alumnos.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                     ← Volver
                 </a>
             </div>
@@ -270,8 +278,17 @@
                         @endif
                     </div>
 
-                    <!-- BOTONES IMPRESIÓN -->
+                    <!-- BOTONES IMPRESIÓN Y NAVEGACIÓN -->
                     <div class="flex flex-wrap gap-2 mb-6 no-print">
+                        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Imprimir esta página">
+                            🖨️ Imprimir
+                        </button>
+                        <button onclick="window.close(); return false;" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Cerrar pestaña">
+                            ✖️ Cerrar
+                        </button>
+                        <a href="{{ route('alumnos.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
+                            ← Volver
+                        </a>
                         <a href="{{ route('alumnos.print', ['id' => $alumno->id, 'tipo' => 'simple']) }}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                             🖨️ Ficha Simple
                         </a>

@@ -16,7 +16,14 @@
                 <a href="{{ route('personal.edit', $personal->id) }}" class="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                     ✏️ Editar
                 </a>
-                <a href="{{ route('personal.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
+                <!-- Credenciales y Constancias -->
+                <a href="{{ route('personal.credencial.pdf', $personal->id) }}" target="_blank" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition" title="Descargar Credencial de Trabajador">
+                    🎓 Credencial
+                </a>
+                <a href="{{ route('personal.constancia.pdf', $personal->id) }}" target="_blank" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow transition" title="Descargar Constancia Laboral">
+                    📜 Constancia
+                </a>
+                <a href="{{ route('personal.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                     ← Volver
                 </a>
             </div>
@@ -160,8 +167,17 @@
                             <p class="text-gray-500 text-sm italic">No hay entradas registradas en la bitácora de este personal.</p>
                         @endif
                     </div>
-                    <!-- BOTONES IMPRESIÓN -->
+                    <!-- BOTONES IMPRESIÓN Y NAVEGACIÓN -->
                     <div class="flex flex-wrap gap-2 mb-6 no-print">
+                        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Imprimir esta página">
+                            🖨️ Imprimir
+                        </button>
+                        <button onclick="window.close(); return false;" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Cerrar pestaña">
+                            ✖️ Cerrar
+                        </button>
+                        <a href="{{ route('personal.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
+                            ← Volver
+                        </a>
                         <a href="{{ route('personal.print', ['id' => $personal->id, 'tipo' => 'simple']) }}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                             🖨️ Ficha Simple
                         </a>

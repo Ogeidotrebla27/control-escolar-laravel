@@ -52,14 +52,28 @@
 - [x] Crear endpoint en controlador para guardar la foto en `storage/app/public/alumnos/fotos/`, eliminando la foto anterior si existía.
 - [x] Integrar captura de foto en la **Ficha del Alumno** y en un módulo de **Captura Rápida** (buscador por nombre/CURP -> captura -> siguiente).
 
-### Fase 4: Credenciales, Constancias (DomPDF) y Validación QR
-*Objetivo: Generar documentos oficiales listos para imprimir con código QR verificable.*
-- [ ] Instalar paquete compatible con DomPDF para generar QR en servidor (`simplesoftwareio/simple-qrcode` en formato SVG o base64 PNG).
-- [ ] Asegurar que cada alumno cuente con un `token_validacion` único en base de datos para su URL `https://soycuauhtemoc.org{token}`.
-- [ ] Crear plantilla Blade para **Credencial Escolar** (tamaño estándar CR80 `85.6mm x 54mm`) con foto infantil, datos del alumno y QR.
-- [ ] Crear/actualizar plantilla Blade para **Constancia de Estudios** con foto infantil y QR de validación.
-- [ ] Crear vista limpia `/validar/{token}` que muestre los datos oficiales y fotografía del alumno al escanear su QR.
-- [ ] Optimizar descarga/vista previa de PDFs para no atrapar la navegación en dispositivos móviles dentro de la PWA.
+### Fase 4: Credenciales, Constancias (DomPDF) y Validación QR — [x] COMPLETADA
+*Objetivo: Generar documentos oficiales listos para imprimir con código QR verificable para alumnos y personal.*
+- [x] Instalar paquete compatible con DomPDF para generar QR en servidor (`chillerlan/php-qrcode` en formato SVG/base64).
+- [x] Agregar columna `token_validacion` única en tabla `alumnos` y `personals` en base de datos para su URL `https://soycuauhtemoc.org{token}`.
+- [x] Generar tokens únicos para registros existentes (54 alumnos + 1 personal) y generación automática al crear nuevos registros.
+- [x] Crear plantilla Blade para **Credencial Escolar** (tamaño estándar CR80 `85.6mm x 54mm`) con foto infantil, datos del alumno, escudo, QR y vigencia.
+- [x] Crear plantilla Blade para **Constancia de Estudios** con foto infantil, escudo y QR de validación.
+- [x] Crear plantilla Blade para **Credencial de Trabajador** (CR80) con foto, datos laborales, escudo y QR.
+- [x] Crear plantilla Blade para **Constancia Laboral** con foto, fechas de ingreso, escudo y QR.
+- [x] Crear vista limpia `/validar/{token}` que muestre los datos oficiales y fotografía del alumno/personal al escanear su QR.
+- [x] Agregar rutas para generación de PDFs de credenciales y constancias (alumno y personal).
+- [x] Agregar botones de descarga en vistas `show` de alumno y personal.
+- [x] Escudo de la escuela y foto se incrustan como data URI base64 en los PDFs.
+- [x] Reverso de credenciales con espacio para firma del director y sello institucional.
+
+#### Observaciones Pendientes (Fase 4)
+1. **Escudo y datos en mismo nivel**: En credenciales y constancias, el escudo se muestra arriba de los datos institucionales. Deben mostrarse lado a lado (mismo nivel horizontal).
+2. **Foto y datos en credenciales**: La foto y los datos del alumno/personal están desperdiciando espacio. Foto debe ir a la izquierda y los datos a la derecha, en el mismo nivel, para que quepan dentro del borde de la credencial CR80.
+3. **Firma y sello en mismo nivel**: En el área de validación (reverso de credenciales), la línea de firma y el sello institucional deben ir uno al lado del otro horizontalmente, no uno debajo del otro.
+4. **Márgenes en constancias**: En las constancias (estudios y laboral), los márgenes de página no se aplican correctamente y el texto llega hasta el borde de la hoja tamaño carta.
+
+### Fase 5: Módulo Escáner QR y Modo Kiosco
 
 ### Fase 5: Módulo Escáner QR y Modo Kiosco
 *Objetivo: Lectura rápida de credenciales con cámara desde celulares, tablets o PC de dirección.*

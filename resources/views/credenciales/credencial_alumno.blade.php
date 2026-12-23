@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Credencial - {{ $alumno->nombre_completo }}</title><style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'DejaVu Sans',sans-serif}
+@page{size:letter;margin:10mm}
+.sheet{width:100%;min-height:72mm;border:none;position:relative;overflow:hidden}
+.frente{width:47%;height:56mm;border:2px solid #1e3a8a;position:relative;overflow:hidden;float:left;margin-right:2%;padding:3mm;box-sizing:border-box;page-break-inside:avoid}
+.frente .encabezado{display:flex;align-items:flex-start;margin-bottom:2mm}
+.frente .escudo{width:6mm;height:6mm;object-fit:contain;margin-right:2mm}
+.frente .datos-esc{font-size:6pt;line-height:1.1}
+.frente .datos-esc .nom{font-weight:bold;font-size:6.5pt}
+.frente .datos-esc .cct{font-size:5pt}
+.frente .cuerpo-foto{display:flex;margin-bottom:1mm}
+.frente .foto-izq{width:15mm;height:18mm;border:1px solid #999;margin-right:2mm;object-fit:cover;background:#f3f4f6;flex-shrink:0}
+.frente .ph-foto{width:15mm;height:18mm;border:1px dashed #999;margin-right:2mm;display:flex;align-items:center;justify-content:center;font-size:5pt;color:#999;background:#f3f4f6;flex-shrink:0}
+.frente .datos-alu{flex:1;font-size:6.5pt;line-height:1.2}
+.frente .datos-alu table{width:100%;border-collapse:collapse}
+.frente .datos-alu td{padding:0.3mm 0;vertical-align:top}
+.frente .datos-alu td.lbl{width:14mm;color:#1e3a8a;font-weight:bold}
+.frente .qr{position:absolute;bottom:2mm;right:2mm;width:18mm;height:18mm}
+.frente .qr img{width:100%;height:100%}
+.frente .vig{position:absolute;bottom:1mm;left:2mm;font-size:5pt;color:#1e3a8a;font-weight:bold}
+.reverso{width:47%;height:56mm;border:2px solid #1e3a8a;position:relative;overflow:hidden;float:right;padding:3mm;box-sizing:border-box;page-break-inside:avoid}
+.reverso .tit-rev{background:#1e3a8a;color:#fff;text-align:center;font-size:6.5pt;font-weight:bold;padding:0.5mm;margin-bottom:2mm}
+.reverso .instr{font-size:6pt;text-align:center;color:#1e3a8a;font-weight:bold;margin-bottom:2mm}
+.reverso .firma-sello{display:flex;justify-content:space-between;margin-top:2mm}
+.reverso .firma-dir{text-align:center;font-size:6pt;width:45%}
+.reverso .linea-firma{width:30mm;border-top:1px solid #333;margin:0 auto 1mm}
+.reverso .sello-area{border:2px dashed #1e3a8a;width:24mm;height:24mm;text-align:center;font-size:5pt;color:#1e3a8a;display:flex;align-items:center;justify-content:center;flex-direction:column;margin-left:auto}
+.reverso .qr-rev{margin-top:2mm;text-align:center}
+.reverso .qr-rev img{width:16mm;height:16mm}
+.reverso .url-val{font-size:5pt;color:#666;text-align:center;margin-top:0.5mm;word-break:break-all}
+.reverso .fecha-em{font-size:5.5pt;color:#333;text-align:center;margin-top:0.5mm}
+.clear{clear:both}
+</style></head><body>
+<div class="sheet">
+<div class="frente"><div class="encabezado">
+@if($logoDataUri)<img src="{{ $logoDataUri }}" alt="Escudo" class="escudo">@endif
+<div class="datos-esc"><div class="nom">{{ $config->nombre_escuela ?? 'Escuela Primaria Cuauhtémoc' }}</div>
+<div class="cct">C.C.T.: {{ $config->clave_centro_trabajo ?? '—' }} | Z.E.: {{ $config->zona_escolar ?? '—' }} | S.E.: {{ $config->sector_educativo ?? '—' }}</div>
+<div>{{ $config->direccion ?? '—' }}</div>
+<div style="font-size:4.5pt;font-style:italic;">{{ $config->lema ?? '' }}</div></div></div>
+<div class="cuerpo-foto">
+@if($fotoDataUri)<img src="{{ $fotoDataUri }}" alt="Foto" class="foto-izq">@else<div class="ph-foto">Sin foto</div>@endif
+<div class="datos-alu"><table>
+<tr><td class="lbl">Nombre:</td><td>{{ $alumno->nombre_completo }}</td></tr>
+<tr><td class="lbl">CURP:</td><td>{{ $alumno->curp }}</td></tr>
+<tr><td class="lbl">Matrícula:</td><td>{{ $alumno->matricula }}</td></tr>
+<tr><td class="lbl">Grado/Grupo:</td><td>{{ $alumno->grado_grupo }}</td></tr>
+<tr><td class="lbl">Turno:</td><td>{{ $alumno->turno }}</td></tr>
+<tr><td class="lbl">Estatus:</td><td>{{ $alumno->estatus }}</td></tr>
+</table></div></div>
+<div class="qr"><img src="{{ $qrData }}" alt="QR"></div>
+<div class="vig">Vigente hasta: {{ $vigencia }}</div></div>
+
+<div class="reverso"><div class="tit-rev">REVERSO - CREDENCIAL ESCOLAR</div><div class="instr">Valida con firma y sello del director</div>
+<div class="firma-sello">
+<div class="firma-dir"><div class="linea-firma"></div><div>{{ $config->director_nombre ?? 'Director(a)' }}</div><div style="font-size:4.5pt;color:#666;">{{ $config->director_cedula ?? 'Cédula: ——' }}</div></div>
+<div class="sello-area"><div>SELLO<br>INSTITUCIONAL</div></div>
+</div>
+<div class="qr-rev"><img src="{{ $qrData }}" alt="QR"><div class="url-val">{{ config('app.url','https://soycuauhtemoc.org') }}/validar/{{ $alumno->token_validacion }}</div></div>
+<div class="fecha-em">Fecha de emisión: {{ now()->format('d/m/Y') }}</div></div>
+
+<div class="clear"></div></div></body></html>

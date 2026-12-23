@@ -115,6 +115,9 @@ class PersonalController extends Controller
             $data['user_id'] = $user->id;
         }
 
+        // Generar token de validación único para QR de credencial/constancia
+        $data['token_validacion'] = bin2hex(random_bytes(16));
+
         Personal::create($data);
 
         return redirect()->route('personal.index')

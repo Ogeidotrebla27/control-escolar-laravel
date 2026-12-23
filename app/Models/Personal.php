@@ -30,6 +30,9 @@ class Personal extends Model
         'observaciones',
         'created_by',
         'updated_by',
+
+        // Validación QR
+        'token_validacion',
     ];
 
     protected $casts = [
