@@ -125,6 +125,75 @@ class CredencialController extends Controller
     }
 
     // ==========================================
+    // CONSTANCIA DE ESTUDIOS - ALUMNO (IMPRESIÓN WEB)
+    // ==========================================
+
+    public function constanciaEstudiosAlumnoPrint($id)
+    {
+        $alumno = Alumno::with('foto')->findOrFail($id);
+        $config = Configuracion::first();
+        $cicloActual = $config ? $config->ciclo_actual : null;
+
+        $qrData = $this->generarQrSvg($alumno->token_validacion ?? url('/validar/' . $alumno->id));
+        $logoDataUri = $this->getImageDataUri($config->logo ?? null);
+        $fotoDataUri = $this->getFotoDataUri($alumno);
+
+        return view('credenciales.constancia_estudios_alumno_print', compact('alumno', 'config', 'cicloActual', 'qrData', 'logoDataUri', 'fotoDataUri'));
+    }
+
+    // ==========================================
+    // CONSTANCIA LABORAL - PERSONAL (IMPRESIÓN WEB)
+    // ==========================================
+
+    public function constanciaLaboralPersonalPrint($id)
+    {
+        $personal = Personal::with('foto')->findOrFail($id);
+        $config = Configuracion::first();
+
+        $qrData = $this->generarQrSvg($personal->token_validacion ?? url('/validar/' . $personal->id));
+        $logoDataUri = $this->getImageDataUri($config->logo ?? null);
+        $fotoDataUri = $this->getFotoDataUri($personal);
+
+        return view('credenciales.constancia_laboral_personal_print', compact('personal', 'config', 'qrData', 'logoDataUri', 'fotoDataUri'));
+    }
+
+    // ==========================================
+    // CREDENCIAL ESCOLAR - ALUMNO (IMPRESIÓN WEB)
+    // ==========================================
+
+    public function credencialAlumnoPrint($id)
+    {
+        $alumno = Alumno::with('foto')->findOrFail($id);
+        $config = Configuracion::first();
+        $cicloActual = $config ? $config->ciclo_actual : null;
+
+        $qrData = $this->generarQrSvg($alumno->token_validacion ?? url('/validar/' . $alumno->id));
+        $logoDataUri = $this->getImageDataUri($config->logo ?? null);
+        $fotoDataUri = $this->getFotoDataUri($alumno);
+        $vigencia = $this->getVigenciaDate($cicloActual);
+
+        return view('credenciales.credencial_alumno_print', compact('alumno', 'config', 'cicloActual', 'qrData', 'logoDataUri', 'fotoDataUri', 'vigencia'));
+    }
+
+    // ==========================================
+    // CREDENCIAL DE TRABAJADOR - PERSONAL (IMPRESIÓN WEB)
+    // ==========================================
+
+    public function credencialPersonalPrint($id)
+    {
+        $personal = Personal::with('foto')->findOrFail($id);
+        $config = Configuracion::first();
+        $cicloActual = $config ? $config->ciclo_actual : null;
+
+        $qrData = $this->generarQrSvg($personal->token_validacion ?? url('/validar/' . $personal->id));
+        $logoDataUri = $this->getImageDataUri($config->logo ?? null);
+        $fotoDataUri = $this->getFotoDataUri($personal);
+        $vigencia = $this->getVigenciaDate($cicloActual);
+
+        return view('credenciales.credencial_personal_print', compact('personal', 'config', 'cicloActual', 'qrData', 'logoDataUri', 'fotoDataUri', 'vigencia'));
+    }
+
+    // ==========================================
     // MÉTODOS AUXILIARES
     // ==========================================
 

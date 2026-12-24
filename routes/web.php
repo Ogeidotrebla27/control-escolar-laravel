@@ -89,9 +89,9 @@ Route::post('/alumnos/{id}/reactivar', [AlumnoController::class, 'reactivar'])->
 // Ruta para subir foto de alumno desde cámara (AJAX)
 Route::post('/alumnos/{id}/foto', [AlumnoController::class, 'subirFoto'])->name('alumnos.subirFoto')->middleware('auth');
 
-// Credenciales y constancias de alumnos (PDF)
-Route::get('/alumnos/{id}/credencial/pdf', [CredencialController::class, 'credencialAlumnoPdf'])->name('alumnos.credencial.pdf')->middleware('auth');
-Route::get('/alumnos/{id}/constancia/pdf', [CredencialController::class, 'constanciaEstudiosAlumnoPdf'])->name('alumnos.constancia.pdf')->middleware('auth');
+// Credenciales y constancias de alumnos
+Route::get('/alumnos/{id}/credencial/pdf', [CredencialController::class, 'credencialAlumnoPrint'])->name('alumnos.credencial.pdf')->middleware('auth');
+Route::get('/alumnos/{id}/constancia/pdf', [CredencialController::class, 'constanciaEstudiosAlumnoPrint'])->name('alumnos.constancia.pdf')->middleware('auth');
 
     // Ruta para subir foto de personal desde cámara (AJAX)
     Route::post('/personal/{id}/foto', [PersonalController::class, 'subirFoto'])->name('personal.subirFoto')->middleware('auth');
@@ -111,9 +111,9 @@ Route::resource('tutores', TutorController::class)->middleware('auth');
 Route::get('/personal/buscar', [\App\Http\Controllers\PersonalController::class, 'buscar'])->name('personal.buscar')->middleware('auth');
 Route::get('/personal/{id}/print', [PersonalController::class, 'print'])->name('personal.print')->middleware('auth');
 
-// Credenciales y constancias de personal (PDF)
-Route::get('/personal/{id}/credencial/pdf', [CredencialController::class, 'credencialPersonalPdf'])->name('personal.credencial.pdf')->middleware('auth');
-Route::get('/personal/{id}/constancia/pdf', [CredencialController::class, 'constanciaLaboralPersonalPdf'])->name('personal.constancia.pdf')->middleware('auth');
+// Credenciales y constancias de personal
+Route::get('/personal/{id}/credencial/pdf', [CredencialController::class, 'credencialPersonalPrint'])->name('personal.credencial.pdf')->middleware('auth');
+Route::get('/personal/{id}/constancia/pdf', [CredencialController::class, 'constanciaLaboralPersonalPrint'])->name('personal.constancia.pdf')->middleware('auth');
 
 Route::resource('personal', \App\Http\Controllers\PersonalController::class)->middleware('auth');
 

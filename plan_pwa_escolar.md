@@ -67,18 +67,44 @@
 - [x] Escudo de la escuela y foto se incrustan como data URI base64 en los PDFs.
 - [x] Reverso de credenciales con espacio para firma del director y sello institucional.
 
-#### Observaciones Pendientes (Fase 4)
-1. **Escudo y datos en mismo nivel**: En credenciales y constancias, el escudo se muestra arriba de los datos institucionales. Deben mostrarse lado a lado (mismo nivel horizontal).
-2. **Foto y datos en credenciales**: La foto y los datos del alumno/personal están desperdiciando espacio. Foto debe ir a la izquierda y los datos a la derecha, en el mismo nivel, para que quepan dentro del borde de la credencial CR80.
-3. **Firma y sello en mismo nivel**: En el área de validación (reverso de credenciales), la línea de firma y el sello institucional deben ir uno al lado del otro horizontalmente, no uno debajo del otro.
-4. **Márgenes en constancias**: En las constancias (estudios y laboral), los márgenes de página no se aplican correctamente y el texto llega hasta el borde de la hoja tamaño carta.
+#### Observaciones Pendientes (Fase 4) — CORREGIDAS
+1. **Escudo y datos en mismo nivel**: ✅ Corregido en credenciales (tabla `encabezado` con escudo y datos en celdas adyacentes, `vertical-align: middle`). También en constancias (tabla `header-table`).
+2. **Foto y datos en credenciales**: ✅ Corregido (tabla `cuerpo` con `vertical-align: middle`, foto 16×20mm a la izquierda, datos a la derecha, mismo nivel horizontal). Fuente aumentada de 6.5pt a **8pt**.
+3. **Firma y sello en reverso de credenciales**: ✅ Corregido (firma y sello en misma línea horizontal, movidos al final absoluto del reverso, debajo de QR y URL de validación, con margen superior de 5mm para evitar traspapelado con QR).
+4. **Márgenes en constancias**: ✅ Corregido (`@page{size:letter;margin:20mm}` = 2 cm en ambas constancias).
+5. **QR frontal credenciales**: ✅ 22mm en vista web de impresión.
+6. **QR constancias**: ✅ 25mm (2.5×2.5 cm).
+7. **Texto final constancias**: ✅ Bloque "Atentamente." + lema (cursiva) + 4 `<br>` + nombre del director + "Dirección de la escuela".
+8. **Botones imprimir/volver en constancias y credenciales**: ✅ Botón "Imprimir" (`window.print()`) y enlace "Volver a la ficha" integrados en el header slot del `<x-app-layout>`, consistentes con el resto del proyecto.
+9. **Fondo textura sutil credenciales y constancias**: ✅ Fondo muy tenue con líneas de 8mm (opacidad 0.07) en credenciales, 0.04 en constancias, azul para alumno, verde para personal.
+10. **Talón desprendible (acuse de recibido)**: ✅ Agregado en mitad inferior de la página tamaño carta (después de div espaciador de 105mm), con línea de corte punteada visible y campos para firma del alumno/tutor o trabajador, nombre y fecha.
+11. **Credenciales como web+print**: ✅ Las credenciales ya no generan PDF con DomPDF. Se imprimen desde el navegador con `window.print()` mediante las vistas `credencial_alumno_print.blade.php` y `credencial_personal_print.blade.php`.
+12. **Zona de firmas duplicada en constancias**: ✅ Eliminada la tabla `firmas-sello` original, queda solo el bloque "Atentamente."
+13. **Talón credenciales después de la mitad de página**: ✅ Insertado `div.espaciador-talon` con `height: 105mm` antes del talón.
+14. **Área de firma constancias después de la mitad de página**: ✅ Insertado `div.espaciador-firma` con `height: 25mm` (reducido de 85mm → 50mm → 25mm para evitar salto de página) antes del bloque "Atentamente."
+15. **Datos de contacto como footer fijo en constancias**: ✅ Reemplazado `.pie` por `.footer-contacto` con `margin-top: 10mm` (reducido de 25mm para evitar salto de página), borde superior y color gris sobrio.
+16. **Estilo formal en constancias**: ✅ Tipografía serif (Georgia/Times New Roman), fuente 10.5pt, colores sobrios (`#1e3a8a` azul, `#374151` gris), línea divisoria en footer.
+17. **Layout del proyecto en todas las vistas**: ✅ Las 4 vistas de impresión ahora usan `<x-app-layout>` con breadcrumbs y header slot, consistentes con el resto del proyecto.
+18. **Colores de la escuela en constancia laboral**: ✅ Cambiado de verde (`#166534`) a azul institucional (`#1e3a8a`) con detalles mínimos en rojo (`#dc2626` en bordes de header-table y título). con nombre del director, lema y dirección.
+19. **Navbar no se imprime**: ✅ Agregado CSS `@media print` en los 4 archivos que oculta `nav`, `header`, `footer` y `.no-print` al imprimir, dejando solo el documento visible.
+20. **Márgenes de 2 cm en constancias**: ✅ `@page{size:letter;margin:20mm}` aplica a los 4 lados (arriba, abajo, izquierda, derecha). Espaciador y footer ajustados para que todo quepa en una sola página tamaño carta.
+21. **Sello institucional en reverso de credenciales**: ✅ Eliminado el recuadro del sello (`sello-area`) del reverso de ambas credenciales (alumno y personal) porque quedaba fuera de los límites de la credencial CR80. Queda solo la línea de firma del director.
 
-### Fase 5: Módulo Escáner QR y Modo Kiosco
-
-### Fase 5: Módulo Escáner QR y Modo Kiosco
+### Fase 5: Módulo Escáner QR y Modo Kiosco — [ ] PENDIENTE
 *Objetivo: Lectura rápida de credenciales con cámara desde celulares, tablets o PC de dirección.*
+
+**Decisiones tomadas:**
+- **Botón de acceso**: Icono de cámara en menú lateral + botón en dashboard (estilo igual al resto).
+- **Resultado de lectura**: Redirige a la vista `/validar/{token}` que ya existe (pública, sin autenticación).
+- **Bitácora de lecturas**: Registra alumno/personal, fecha, hora, tipo de evento. Filtros por fecha y tipo de evento. Roles con acceso: Administrador, Director, Administrativos, Docentes.
+- **Modo kiosco**: Parámetro `?kiosco=1` en la misma vista (no vista separada). Pantalla completa, sin menú ni distracciones, cámara siempre activa, mensajes grandes.
+
 - [ ] Crear vista `/escaner` usando `html5-qrcode` para leer el QR de la credencial y mostrar inmediatamente la ficha verificada del alumno con su fotografía.
 - [ ] Registrar bitácora básica de lecturas (alumno, fecha, hora, tipo de evento).
+- [ ] Agregar icono de escáner en menú lateral y botón en dashboard.
+- [ ] Implementar modo kiosco con parámetro `?kiosco=1`.
+- [ ] Crear tabla `escaneos` y modelo `Escaneo` para bitácora de lecturas.
+- [ ] Crear controlador `EscaneoController` con métodos `index`, `registrar`, `bitacora`.
 
 ### Fase 6: Integración de Correo SMTP y Despliegue en Ubuntu Server
 *Objetivo: Poner el sistema en producción local con HTTPS real y respaldo automatizado.*

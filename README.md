@@ -377,16 +377,27 @@ php artisan test
 | **Captura de Fotografía Infantil** | ✅ Operativo | Cámara + archivo tradicional, procesamiento 450×600px JPEG 80%, relación polimórfica fotos, integrado en fichas y editar de alumnos y personal |
 | **Credenciales, Constancias y Validación QR** | ✅ Operativo | Credencial CR80 alumno y personal con frente/reverso, constancia de estudios y laboral con firma/sello, vista pública `/validar/{token}`, QR incrustado en PDFs |
 
-#### Observaciones Pendientes (Fase 4)
-1. **Escudo y datos en mismo nivel**: En credenciales y constancias, el escudo se muestra arriba de los datos institucionales. Deben mostrarse lado a lado (mismo nivel horizontal).
-2. **Foto y datos en credenciales**: La foto y los datos del alumno/personal están desperdiciando espacio. Foto debe ir a la izquierda y los datos a la derecha, en el mismo nivel, para que quepan dentro del borde de la credencial CR80.
-3. **Firma y sello en mismo nivel**: En el área de validación (reverso de credenciales), la línea de firma y el sello institucional deben ir uno al lado del otro horizontalmente, no uno debajo del otro.
-4. **Márgenes en constancias**: En las constancias (estudios y laboral), los márgenes de página no se aplican correctamente y el texto llega hasta el borde de la hoja tamaño carta.
+#### Observaciones Pendientes (Fase 4) — CORREGIDAS ✅
+1. **Escudo y datos en mismo nivel**: ✅ Corregido en credenciales y constancias (tabla con escudo y datos en celdas adyacentes, mismo nivel horizontal).
+2. **Foto y datos en credenciales**: ✅ Corregido (foto 16×20mm a la izquierda, datos a la derecha, mismo nivel horizontal, fuente 8pt).
+3. **Firma y sello en mismo nivel**: ✅ Corregido (firma y sello en misma línea horizontal, movidos al final absoluto del reverso debajo del QR).
+4. **Márgenes en constancias**: ✅ Corregido (`@page{size:letter;margin:20mm}` = 2 cm en ambos lados).
+5. **QR frontal credenciales**: ✅ Agrandado a 22mm en vista web de impresión.
+6. **QR constancias**: ✅ Agrandado a 25mm (2.5×2.5 cm).
+7. **Texto final constancias**: ✅ Bloque "Atentamente." + lema (cursiva) + nombre del director + "Dirección de la escuela".
+8. **Botones imprimir/volver**: ✅ Integrados en `<x-app-layout>` header slot, consistentes con el proyecto.
+9. **Fondo textura sutil**: ✅ Líneas tenues de 8mm en credenciales y constancias.
+10. **Talón desprendible (acuse de recibido)**: ✅ Con línea de corte punteada y campos para firma del alumno/tutor.
+11. **Credenciales como web+print**: ✅ Se imprimen desde el navegador con `window.print()` (sin DomPDF).
+12. **Zona de firmas duplicada eliminada**: ✅ Queda solo el bloque "Atentamente." en constancias.
+13. **Navbar no se imprime**: ✅ CSS `@media print` oculta `nav`, `header`, `footer` al imprimir.
+14. **Sello institucional eliminado del reverso**: ✅ Quedaba fuera de los límites CR80, solo queda la firma del director.
 
 ### Módulos Sugeridos para Desarrollar Futuramente
 
 | Módulo | Prioridad | Descripción |
 |--------|-----------|-------------|
+| **Escáner QR y Modo Kiosco** | Alta | Lectura de credenciales con cámara (`html5-qrcode`), registro de bitácora de lecturas, modo kiosco para pantalla fija (`?kiosco=1`). Botón en menú y dashboard. Roles con acceso a bitácora: Administrador, Director, Administrativos, Docentes. |
 | **Reportes académicos** | Alta | Generar reportes de promedios por grupo, grado, periodo o ciclo escolar en PDF/Excel. |
 | **Interfaz de Permisos de Alumnos** | Alta | Actualmente el enlace existe en el menú pero no funciona. Crear UI para gestionar permisos de salida/entrada de alumnos. |
 | **Interfaz de Permisos de Personal** | Alta | Actualmente el enlace existe en el menú pero no funciona. Crear UI para gestionar permisos de personal docente/administrativo. |
