@@ -6,11 +6,11 @@
         ['label' => 'Detalle del Alumno'],
     ]" />
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-semibold text-xl text-slate-900 leading-tight">
                 👤 Detalle del Alumno
             </h2>
             <div class="flex gap-2">
-            <a href="{{ route('alumnos.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
+            <a href="{{ route('alumnos.index') }}" class="bg-slate-500 hover:bg-slate-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
                 ← Volver
             </a>                <a href="{{ route('alumnos.comprobante', $alumno->id) }}" target="_blank" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Comprobante de Inscripción">
                     📄 Comprobante Inscripción
@@ -57,7 +57,7 @@
                     📜 Constancia
                 </a>
 
-                <a href="{{ route('alumnos.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
+                <a href="{{ route('alumnos.index') }}" class="bg-slate-600 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                     ← Volver
                 </a>
             </div>
@@ -66,8 +66,8 @@
 
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
+            <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm overflow-hidden">
+                <div class="p-6 text-slate-900">
                     
                     <!-- ENCABEZADO CON FOTO -->
                     <div class="flex flex-col md:flex-row gap-6 border-b pb-6 mb-6">
@@ -76,15 +76,15 @@
                                 <img src="{{ $alumno->foto_url }}" alt="Foto" 
                                      class="w-32 h-40 object-cover border-2 border-blue-900 rounded-lg mx-auto">
                             @else
-                                <div class="w-32 h-40 bg-gray-100 border-2 border-blue-900 rounded-lg flex items-center justify-center mx-auto">
+                                <div class="w-32 h-40 bg-slate-100 border-2 border-blue-900 rounded-lg flex items-center justify-center mx-auto">
                                     <span class="text-gray-400 text-4xl">👤</span>
                                 </div>
                             @endif
-                            <p class="text-xs text-gray-500 mt-1">Tamaño infantil</p>
+                            <p class="text-xs text-slate-500 mt-1">Tamaño infantil</p>
                         </div>
                         <div class="flex-1">
-                            <h3 class="text-2xl font-bold text-gray-800">{{ $alumno->nombre }} {{ $alumno->apellidos }}</h3>
-                            <p class="text-gray-600">{{ $alumno->grado }}° "{{ $alumno->grupo }}" - Turno {{ $alumno->turno }}</p>
+                            <h3 class="text-2xl font-bold text-slate-900">{{ $alumno->nombre }} {{ $alumno->apellidos }}</h3>
+                            <p class="text-slate-600">{{ $alumno->grado }}° "{{ $alumno->grupo }}" - Turno {{ $alumno->turno }}</p>
                             <div class="flex flex-wrap gap-2 mt-2">
                                 @if($alumno->estatus === 'Baja')
                                     <span class="px-3 py-1 text-sm font-semibold rounded-full bg-red-100 text-red-800">
@@ -103,7 +103,7 @@
                                     Docs: {{ $alumno->estatus_documentos }}
                                 </span>
                             </div>
-                            <div class="mt-4 text-sm text-gray-600">
+                            <div class="mt-4 text-sm text-slate-600">
                                 <p><strong>CURP:</strong> {{ $alumno->curp }}</p>
                                 <p><strong>Matrícula:</strong> {{ $alumno->matricula ?? '—' }}</p>
                             </div>
@@ -133,7 +133,7 @@
 
                     <!-- DATOS PERSONALES -->
                     <div class="mb-6">
-                        <h4 class="text-lg font-bold text-gray-800 border-b pb-2 mb-3">👤 Datos Personales</h4>
+                        <h4 class="text-lg font-bold text-slate-900 border-b pb-2 mb-3">👤 Datos Personales</h4>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                             <p><strong>Fecha de Nacimiento:</strong> {{ $alumno->fecha_nacimiento }}</p>
                             <p><strong>Lugar de Nacimiento:</strong> {{ $alumno->lugar_nacimiento ?? '—' }}</p>
@@ -144,7 +144,7 @@
 
                     <!-- DATOS ESCOLARES -->
                     <div class="mb-6">
-                        <h4 class="text-lg font-bold text-gray-800 border-b pb-2 mb-3">📚 Datos Escolares</h4>
+                        <h4 class="text-lg font-bold text-slate-900 border-b pb-2 mb-3">📚 Datos Escolares</h4>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                             <p><strong>Grado:</strong> {{ $alumno->grado }}°</p>
                             <p><strong>Grupo:</strong> {{ $alumno->grupo }}</p>
@@ -157,7 +157,7 @@
 
                     <!-- DATOS MÉDICOS -->
                     <div class="mb-6">
-                        <h4 class="text-lg font-bold text-gray-800 border-b pb-2 mb-3">🏥 Datos Médicos</h4>
+                        <h4 class="text-lg font-bold text-slate-900 border-b pb-2 mb-3">🏥 Datos Médicos</h4>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                             <p><strong>Alergias:</strong> {{ $alumno->alergias ?? 'Ninguna' }}</p>
                             <p><strong>Enfermedades Crónicas:</strong> {{ $alumno->enfermedades_cronicas ?? 'Ninguna' }}</p>
@@ -168,7 +168,7 @@
 
                     <!-- CONTACTO DE EMERGENCIA -->
                     <div class="mb-6">
-                        <h4 class="text-lg font-bold text-gray-800 border-b pb-2 mb-3">📞 Contacto de Emergencia</h4>
+                        <h4 class="text-lg font-bold text-slate-900 border-b pb-2 mb-3">📞 Contacto de Emergencia</h4>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                             <p><strong>Nombre:</strong> {{ $alumno->contacto_emergencia_nombre ?? '—' }}</p>
                             <p><strong>Teléfono:</strong> {{ $alumno->contacto_emergencia_telefono ?? '—' }}</p>
@@ -177,7 +177,7 @@
 
                     <!-- DOCUMENTOS -->
                     <div class="mb-6">
-                        <h4 class="text-lg font-bold text-gray-800 border-b pb-2 mb-3">📄 Documentos</h4>
+                        <h4 class="text-lg font-bold text-slate-900 border-b pb-2 mb-3">📄 Documentos</h4>
                         <div class="text-sm">
                             <p><strong>Estatus:</strong> 
                                 <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $alumno->estatus_documentos == 'Completo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
@@ -189,7 +189,7 @@
                                     📄 Ver PDF de Documentos
                                 </a>
                             @else
-                                <p class="text-gray-500 mt-2">No hay documentos subidos</p>
+                                <p class="text-slate-500 mt-2">No hay documentos subidos</p>
                             @endif
                         </div>
                     </div>
@@ -197,7 +197,7 @@
                     <!-- OBSERVACIONES -->
                     @if($alumno->observaciones)
                     <div class="mb-6">
-                        <h4 class="text-lg font-bold text-gray-800 border-b pb-2 mb-3">📝 Observaciones</h4>
+                        <h4 class="text-lg font-bold text-slate-900 border-b pb-2 mb-3">📝 Observaciones</h4>
                         <p class="text-sm">{{ $alumno->observaciones }}</p>
                     </div>
                     @endif
@@ -205,7 +205,7 @@
                     <!-- HISTORIAL / BITÁCORA -->
                     <div class="mb-6 mt-8 border-t pt-6">
                         <div class="flex justify-between items-center mb-4">
-                            <h4 class="text-lg font-bold text-gray-800">📖 Historial y Bitácora</h4>
+                            <h4 class="text-lg font-bold text-slate-900">📖 Historial y Bitácora</h4>
                             <a href="{{ route('bitacoras.create', ['alumno_id' => $alumno->id]) }}" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                                 + Agregar Entrada
                             </a>
@@ -214,7 +214,7 @@
                         @if($alumno->bitacoras->count() > 0)
                             <div class="space-y-4">
                                 @foreach($alumno->bitacoras()->orderBy('created_at', 'desc')->get() as $bitacora)
-                                    <div class="bg-gray-50 border-l-4 rounded-r-lg p-4 shadow-sm
+                                    <div class="bg-slate-50 border-l-4 rounded-r-lg p-4 shadow-sm
                                         @if($bitacora->categoria == 'conducta') border-red-500 
                                         @elseif($bitacora->categoria == 'felicitacion') border-green-500
                                         @elseif($bitacora->categoria == 'logro') border-yellow-500
@@ -233,9 +233,9 @@
                                                     @else bg-blue-200 text-blue-800 @endif">
                                                     {{ str_replace('_', ' ', $bitacora->categoria) }}
                                                 </span>
-                                                <p class="text-sm text-gray-700 font-medium">{{ $bitacora->descripcion }}</p>
+                                                <p class="text-sm text-slate-700 font-medium">{{ $bitacora->descripcion }}</p>
                                             </div>
-                                            <div class="text-right text-xs text-gray-500">
+                                            <div class="text-right text-xs text-slate-500">
                                                 <p>{{ $bitacora->created_at->format('d/m/Y H:i') }}</p>
                                                 <p>Por: {{ $bitacora->user->name ?? 'Sistema' }}</p>
                                                 @if($bitacora->archivo_evidencia)
@@ -247,18 +247,18 @@
                                 @endforeach
                             </div>
                         @else
-                            <p class="text-gray-500 text-sm italic">No hay entradas registradas en la bitácora de este alumno.</p>
+                            <p class="text-slate-500 text-sm italic">No hay entradas registradas en la bitácora de este alumno.</p>
                         @endif
                     </div>
                     <!-- TUTORES -->
                     <div class="mb-6">
-                        <h4 class="text-lg font-bold text-gray-800 border-b pb-2 mb-3">👨‍👩‍👧 Tutores / Padres de Familia</h4>
+                        <h4 class="text-lg font-bold text-slate-900 border-b pb-2 mb-3">👨‍👩‍👧 Tutores / Padres de Familia</h4>
                         @if($alumno->tutores->count() > 0)
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 @foreach($alumno->tutores as $tutor)
-                                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm">
+                                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm">
                                         <p class="font-semibold text-blue-900">{{ $tutor->apellidos }} {{ $tutor->nombre }}</p>
-                                        <p class="text-gray-600 mt-1">
+                                        <p class="text-slate-600 mt-1">
                                             <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs uppercase font-bold">
                                                 {{ $tutor->pivot->tipo_relacion }}
                                             </span>
@@ -268,13 +268,13 @@
                                                 </span>
                                             @endif
                                         </p>
-                                        <p class="text-gray-600 mt-1">Tel: {{ $tutor->telefono ?? '—' }}</p>
-                                        <p class="text-gray-600">CURP: {{ $tutor->curp }}</p>
+                                        <p class="text-slate-600 mt-1">Tel: {{ $tutor->telefono ?? '—' }}</p>
+                                        <p class="text-slate-600">CURP: {{ $tutor->curp }}</p>
                                     </div>
                                 @endforeach
                             </div>
                         @else
-                            <p class="text-gray-500 text-sm">No hay tutores registrados</p>
+                            <p class="text-slate-500 text-sm">No hay tutores registrados</p>
                         @endif
                     </div>
 
@@ -286,7 +286,7 @@
                         <button onclick="window.close(); return false;" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Cerrar pestaña">
                             ✖️ Cerrar
                         </button>
-                        <a href="{{ route('alumnos.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
+                        <a href="{{ route('alumnos.index') }}" class="bg-slate-600 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
                             ← Volver
                         </a>
                         <a href="{{ route('alumnos.print', ['id' => $alumno->id, 'tipo' => 'simple']) }}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
@@ -301,7 +301,7 @@
                     </div>
 
                     <!-- PIE -->
-                    <div class="border-t pt-4 text-xs text-gray-500 flex justify-between">
+                    <div class="border-t pt-4 text-xs text-slate-500 flex justify-between">
                         <span>Registrado: {{ $alumno->created_at }}</span>
                         <span>Última actualización: {{ $alumno->updated_at }}</span>
                     </div>
@@ -315,7 +315,7 @@
                                 🗑️ Eliminar
                             </button>
                         </form>
-                        <a href="{{ route('alumnos.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-6 py-2 rounded-lg shadow transition">
+                        <a href="{{ route('alumnos.index') }}" class="bg-slate-500 hover:bg-slate-600 text-white font-semibold px-6 py-2 rounded-lg shadow transition">
                             ← Volver al Listado
                         </a>
                     </div>

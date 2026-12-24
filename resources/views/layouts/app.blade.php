@@ -21,33 +21,66 @@
 
         <title>{{ config('app.name', 'Control Escolar') }}</title>
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link href="https://fonts.bunny.net/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100 flex flex-col">
-            <!-- NAVEGACIÓN SUPERIOR -->
-            @include('layouts.navigation')
-
-            <!-- HEADER (para los títulos de página y breadcrumbs) -->
-            @if (isset($header))
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
+    <body class="font-sans antialiased text-slate-900 min-h-screen">
+        <div class="min-h-screen bg-transparent flex flex-col">
+            <!-- HEADER SUPERIOR (ancho completo) -->
+            <header class="bg-white/85 backdrop-blur-md border-b border-white/50 shadow-sm z-20">
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <button class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition" onclick="toggleSidebar()">
+                            <svg class="w-6 h-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                        <x-application-logo class="w-8 h-8 fill-current text-blue-900 hidden lg:block" />
+                        <span class="hidden lg:block font-bold text-slate-900 text-sm uppercase tracking-wider">Control Escolar</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button class="hidden lg:flex items-center gap-2 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                            <span class="text-sm font-medium text-slate-900">{{ Auth::user()->name }}</span>
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                            </svg>
+                        </button>
                     </div>
                 </header>
-            @endif
 
-            <!-- CUERPO PRINCIPAL -->
-            <main class="flex-1">
-                {{ $slot }}
-            </main>
+            <!-- CONTENIDO PRINCIPAL CON SIDEBAR -->
+            <div class="flex-1 flex min-w-0">
+                <!-- SIDEBAR IZQUIERDO (desktop) -->
+                <aside class="-translate-x-full w-64 bg-white/85 backdrop-blur-md border-r border-white/50 shadow-sm flex-shrink-0 z-20 lg:flex lg:-translate-x-0 fixed inset-y-0 left-0 h-full" id="sidebar">
+                    @include('layouts.navigation')
+                </aside>
 
-            <footer class="bg-gray-800 text-gray-400 text-center py-4 mt-auto">
-                <p class="text-sm">© {{ date('Y') }} {{ config('app.name', 'Control Escolar') }} - Sistema de Control Escolar</p>
-            </footer>
+                <!-- CUERPO PRINCIPAL -->
+                <main class="flex-1 flex flex-col min-w-0">
+
+                <!-- HEADER DE PÁGINA (títulos y breadcrumbs) -->
+                @if (isset($header))
+                    <header class="bg-white/60 backdrop-blur-sm border-b border-white/40 px-6 py-4">
+                        <div class="max-w-7xl mx-auto">
+                            {{ $header }}
+                        </div>
+                    </header>
+                @endif
+
+                <!-- CUERPO PRINCIPAL -->
+                <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+                    {{ $slot }}
+                </main>
+
+                <footer class="bg-white/60 backdrop-blur-sm border-t border-white/40 text-center py-4 mt-auto text-xs text-slate-500">
+                    <p>© {{ date('Y') }} {{ config('app.name', 'Control Escolar') }} - Sistema de Control Escolar</p>
+                </footer>
+            </div>
+
+            <!-- OVERLAY PARA SIDEBAR MÓVIL -->
+            <div class="fixed inset-0 z-10 bg-black/50 hidden" id="sidebarOverlay" onclick="closeSidebar()"></div>
         </div>
 
         <!-- SCRIPT GLOBAL: bloqueo de botones al enviar formularios (evita duplicados en Wi-Fi débil) -->
@@ -66,6 +99,22 @@
                     });
                 });
             });
+        </script>
+
+        <script>
+            function toggleSidebar() {
+                var sidebar = document.getElementById('sidebar');
+                var overlay = document.getElementById('sidebarOverlay');
+                sidebar.classList.toggle('-translate-x-full');
+                overlay.classList.toggle('hidden');
+            }
+
+            function closeSidebar() {
+                var sidebar = document.getElementById('sidebar');
+                var overlay = document.getElementById('sidebarOverlay');
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
         </script>
 
         <!-- SCRIPT: Registro del Service Worker (PWA) -->

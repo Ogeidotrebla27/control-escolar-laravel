@@ -6,10 +6,10 @@
             ['label' => 'Nuevo Alumno'],
         ]" />
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-semibold text-xl text-slate-900 leading-tight">
                 ➕ Nuevo Alumno
             </h2>
-            <a href="{{ route('alumnos.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-lg shadow transition">
+            <a href="{{ route('alumnos.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl transition active:scale-95">
                 ← Volver al listado
             </a>
         </div>
@@ -17,8 +17,8 @@
 
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
+            <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm overflow-hidden">
+                <div class="p-6 text-slate-900">
                     @if ($errors->any())
                         <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
                             <ul class="list-disc list-inside">
@@ -36,39 +36,39 @@
                         <!-- DATOS PERSONALES -->
                         <!-- ========================================== -->
                         <div class="mb-6">
-                            <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">👤 Datos Personales</h3>
+                            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4">👤 Datos Personales</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Nombre(s) *</label>
-                                    <input type="text" name="nombre" value="{{ old('nombre') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                                    <label class="block text-slate-600 font-semibold mb-2">Nombre(s) *</label>
+                                    <input type="text" name="nombre" value="{{ old('nombre') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Apellidos *</label>
-                                    <input type="text" name="apellidos" value="{{ old('apellidos') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                                    <label class="block text-slate-600 font-semibold mb-2">Apellidos *</label>
+                                    <input type="text" name="apellidos" value="{{ old('apellidos') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">CURP *</label>
-                                    <input type="text" name="curp" value="{{ old('curp') }}" maxlength="18" class="w-full border border-gray-300 rounded-lg px-4 py-2 font-mono" required>
+                                    <label class="block text-slate-600 font-semibold mb-2">CURP *</label>
+                                    <input type="text" name="curp" value="{{ old('curp') }}" maxlength="18" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-mono" required>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Fecha de Nacimiento *</label>
-                                    <input type="date" name="fecha_nacimiento" value="{{ old('fecha_nacimiento') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                                    <label class="block text-slate-600 font-semibold mb-2">Fecha de Nacimiento *</label>
+                                    <input type="date" name="fecha_nacimiento" value="{{ old('fecha_nacimiento') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Lugar de Nacimiento</label>
-                                    <input type="text" name="lugar_nacimiento" value="{{ old('lugar_nacimiento') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <label class="block text-slate-600 font-semibold mb-2">Lugar de Nacimiento</label>
+                                    <input type="text" name="lugar_nacimiento" value="{{ old('lugar_nacimiento') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Sexo</label>
-                                    <select name="sexo" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <label class="block text-slate-600 font-semibold mb-2">Sexo</label>
+                                    <select name="sexo" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                         <option value="">Seleccionar</option>
                                         <option value="H" {{ old('sexo') == 'H' ? 'selected' : '' }}>Hombre</option>
                                         <option value="M" {{ old('sexo') == 'M' ? 'selected' : '' }}>Mujer</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Nacionalidad</label>
-                                    <input type="text" name="nacionalidad" value="{{ old('nacionalidad', 'Mexicana') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <label class="block text-slate-600 font-semibold mb-2">Nacionalidad</label>
+                                    <input type="text" name="nacionalidad" value="{{ old('nacionalidad', 'Mexicana') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                 </div>
                             </div>
                         </div>
@@ -77,41 +77,41 @@
                         <!-- DATOS ESCOLARES -->
                         <!-- ========================================== -->
                         <div class="mb-6">
-                            <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">📚 Datos Escolares</h3>
+                            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4">📚 Datos Escolares</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                <div>
-    <label class="block text-gray-700 font-semibold mb-2">Matrícula</label>
-    <input type="text" value="Se generará automáticamente" class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-100" readonly>
+    <label class="block text-slate-600 font-semibold mb-2">Matrícula</label>
+    <input type="text" value="Se generará automáticamente" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-slate-100" readonly>
 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Grado *</label>
-                                    <input type="text" name="grado" value="{{ old('grado') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                                    <label class="block text-slate-600 font-semibold mb-2">Grado *</label>
+                                    <input type="text" name="grado" value="{{ old('grado') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Grupo *</label>
-                                    <input type="text" name="grupo" value="{{ old('grupo') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                                    <label class="block text-slate-600 font-semibold mb-2">Grupo *</label>
+                                    <input type="text" name="grupo" value="{{ old('grupo') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Turno</label>
-                                    <select name="turno" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <label class="block text-slate-600 font-semibold mb-2">Turno</label>
+                                    <select name="turno" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                         <option value="Matutino" {{ old('turno') == 'Matutino' ? 'selected' : '' }}>Matutino</option>
                                         <option value="Vespertino" {{ old('turno') == 'Vespertino' ? 'selected' : '' }}>Vespertino</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Fecha de Inscripción *</label>
-                                    <input type="date" name="fecha_inscripcion" value="{{ old('fecha_inscripcion') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                                    <label class="block text-slate-600 font-semibold mb-2">Fecha de Inscripción *</label>
+                                    <input type="date" name="fecha_inscripcion" value="{{ old('fecha_inscripcion') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Tipo de Inscripción</label>
-                                    <select name="tipo_inscripcion" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <label class="block text-slate-600 font-semibold mb-2">Tipo de Inscripción</label>
+                                    <select name="tipo_inscripcion" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                         <option value="Nuevo ingreso" {{ old('tipo_inscripcion') == 'Nuevo ingreso' ? 'selected' : '' }}>Nuevo ingreso</option>
                                         <option value="Reinscripción" {{ old('tipo_inscripcion') == 'Reinscripción' ? 'selected' : '' }}>Reinscripción</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Estatus *</label>
-                                    <select name="estatus" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                                    <label class="block text-slate-600 font-semibold mb-2">Estatus *</label>
+                                    <select name="estatus" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
                                         <option value="Regular" {{ old('estatus') == 'Regular' ? 'selected' : '' }}>Regular</option>
                                         <option value="Irregular" {{ old('estatus') == 'Irregular' ? 'selected' : '' }}>Irregular</option>
                                     </select>
@@ -122,11 +122,11 @@
 <!-- MULTIMEDIA -->
 <!-- ========================================== -->
 <div class="mb-6">
-    <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">📸 Multimedia</h3>
+    <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4">📸 Multimedia</h3>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-            <label class="block text-gray-700 font-semibold mb-2">Foto del Alumno</label>
-            <input type="file" name="foto" accept="image/*" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+            <label class="block text-slate-600 font-semibold mb-2">Foto del Alumno</label>
+            <input type="file" name="foto" accept="image/*" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
             <small class="text-gray-500">Formatos: JPG, PNG (máx. 2MB)</small>
         </div>
        
@@ -137,16 +137,16 @@
                         <!-- DOCUMENTACIÓN -->
                         <!-- ========================================== -->
                         <div class="mb-6">
-                            <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">📄 Documentación</h3>
+                            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4">📄 Documentación</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">PDF de Documentos</label>
-                                    <input type="file" name="pdf_documentos" accept=".pdf" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <label class="block text-slate-600 font-semibold mb-2">PDF de Documentos</label>
+                                    <input type="file" name="pdf_documentos" accept=".pdf" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                     <small class="text-gray-500">Un solo PDF con todos los documentos escaneados</small>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Estatus de Documentos *</label>
-                                    <select name="estatus_documentos" class="w-full border border-gray-300 rounded-lg px-4 py-2" required>
+                                    <label class="block text-slate-600 font-semibold mb-2">Estatus de Documentos *</label>
+                                    <select name="estatus_documentos" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
                                         <option value="Incompleto" {{ old('estatus_documentos') == 'Incompleto' ? 'selected' : '' }}>Incompleto</option>
                                         <option value="Completo" {{ old('estatus_documentos') == 'Completo' ? 'selected' : '' }}>Completo</option>
                                     </select>
@@ -158,23 +158,23 @@
                         <!-- DATOS MÉDICOS -->
                         <!-- ========================================== -->
                         <div class="mb-6">
-                            <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">🏥 Datos Médicos</h3>
+                            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4">🏥 Datos Médicos</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="md:col-span-2">
-                                    <label class="block text-gray-700 font-semibold mb-2">Alergias</label>
-                                    <textarea name="alergias" class="w-full border border-gray-300 rounded-lg px-4 py-2" rows="2">{{ old('alergias') }}</textarea>
+                                    <label class="block text-slate-600 font-semibold mb-2">Alergias</label>
+                                    <textarea name="alergias" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" rows="2">{{ old('alergias') }}</textarea>
                                 </div>
                                 <div class="md:col-span-2">
-                                    <label class="block text-gray-700 font-semibold mb-2">Enfermedades Crónicas</label>
-                                    <textarea name="enfermedades_cronicas" class="w-full border border-gray-300 rounded-lg px-4 py-2" rows="2">{{ old('enfermedades_cronicas') }}</textarea>
+                                    <label class="block text-slate-600 font-semibold mb-2">Enfermedades Crónicas</label>
+                                    <textarea name="enfermedades_cronicas" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" rows="2">{{ old('enfermedades_cronicas') }}</textarea>
                                 </div>
                                 <div class="md:col-span-2">
-                                    <label class="block text-gray-700 font-semibold mb-2">Medicamentos</label>
-                                    <textarea name="medicamentos" class="w-full border border-gray-300 rounded-lg px-4 py-2" rows="2">{{ old('medicamentos') }}</textarea>
+                                    <label class="block text-slate-600 font-semibold mb-2">Medicamentos</label>
+                                    <textarea name="medicamentos" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" rows="2">{{ old('medicamentos') }}</textarea>
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Seguro Médico</label>
-                                    <input type="text" name="seguro_medico" value="{{ old('seguro_medico') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <label class="block text-slate-600 font-semibold mb-2">Seguro Médico</label>
+                                    <input type="text" name="seguro_medico" value="{{ old('seguro_medico') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                 </div>
                             </div>
                         </div>
@@ -183,15 +183,15 @@
                         <!-- CONTACTO DE EMERGENCIA -->
                         <!-- ========================================== -->
                         <div class="mb-6">
-                            <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">📞 Contacto de Emergencia</h3>
+                            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4">📞 Contacto de Emergencia</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Nombre del Contacto</label>
-                                    <input type="text" name="contacto_emergencia_nombre" value="{{ old('contacto_emergencia_nombre') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <label class="block text-slate-600 font-semibold mb-2">Nombre del Contacto</label>
+                                    <input type="text" name="contacto_emergencia_nombre" value="{{ old('contacto_emergencia_nombre') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                 </div>
                                 <div>
-                                    <label class="block text-gray-700 font-semibold mb-2">Teléfono del Contacto</label>
-                                    <input type="text" name="contacto_emergencia_telefono" value="{{ old('contacto_emergencia_telefono') }}" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                    <label class="block text-slate-600 font-semibold mb-2">Teléfono del Contacto</label>
+                                    <input type="text" name="contacto_emergencia_telefono" value="{{ old('contacto_emergencia_telefono') }}" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                 </div>
                             </div>
                         </div>
@@ -202,11 +202,11 @@
                         <div class="mb-6 mt-6 border-t pt-6" x-data="buscadorTutores">
                             <h3 class="text-lg font-bold text-gray-800 mb-4">👨‍👩‍👧 Tutores / Padres de Familia</h3>
                             
-                            <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="bg-slate-50 rounded-xl p-4">
                                 <div class="mb-4 relative">
                                     <label class="block text-sm font-semibold text-gray-700 mb-1">Buscar y agregar tutor</label>
                                     <div class="flex gap-2">
-                                        <input type="text" x-model="busqueda" @input.debounce.300ms="buscar()" placeholder="Escribe el nombre o apellido del tutor..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2">
+                                        <input type="text" x-model="busqueda" @input.debounce.300ms="buscar()" placeholder="Escribe el nombre o apellido del tutor..." class="flex-1 border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                         <button type="button" @click="abrirModalNuevoTutor()" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition whitespace-nowrap" title="Crear tutor nuevo">
                                             ➕ Nuevo
                                         </button>
@@ -272,23 +272,23 @@
                                         <div @keydown.enter.prevent="guardarNuevoTutor()" class="p-4 space-y-4">
                                             <div>
                                                 <label class="block text-sm font-semibold text-gray-700 mb-1">Nombre(s) *</label>
-                                                <input type="text" x-model="nuevoTutor.nombre" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                                <input type="text" x-model="nuevoTutor.nombre" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                             </div>
                                             <div>
                                                 <label class="block text-sm font-semibold text-gray-700 mb-1">Apellidos *</label>
-                                                <input type="text" x-model="nuevoTutor.apellidos" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                                <input type="text" x-model="nuevoTutor.apellidos" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                             </div>
                                             <div>
                                                 <label class="block text-sm font-semibold text-gray-700 mb-1">CURP *</label>
-                                                <input type="text" x-model="nuevoTutor.curp" maxlength="18" class="w-full border border-gray-300 rounded-lg px-4 py-2 font-mono">
+                                                <input type="text" x-model="nuevoTutor.curp" maxlength="18" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-mono">
                                             </div>
                                             <div>
                                                 <label class="block text-sm font-semibold text-gray-700 mb-1">Teléfono</label>
-                                                <input type="text" x-model="nuevoTutor.telefono" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                                <input type="text" x-model="nuevoTutor.telefono" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                             </div>
                                             <div>
                                                 <label class="block text-sm font-semibold text-gray-700 mb-1">Correo Electrónico</label>
-                                                <input type="email" x-model="nuevoTutor.email" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                                <input type="email" x-model="nuevoTutor.email" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                                             </div>
                                             <div x-show="guardandoTutor" class="text-center text-blue-600 text-sm">Guardando...</div>
                                             <div x-show="errorTutor" class="text-center text-red-600 text-sm" x-text="errorTutor"></div>
@@ -306,15 +306,15 @@
                         <!-- OBSERVACIONES -->
                         <!-- ========================================== -->
                         <div class="mb-6">
-                            <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">📝 Observaciones</h3>
-                            <textarea name="observaciones" class="w-full border border-gray-300 rounded-lg px-4 py-2" rows="3">{{ old('observaciones') }}</textarea>
+                            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4">📝 Observaciones</h3>
+                            <textarea name="observaciones" class="w-full border border-slate-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" rows="3">{{ old('observaciones') }}</textarea>
                         </div>
 
                         <div class="flex gap-3">
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg shadow transition">
+                            <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-6 py-2.5 rounded-xl transition active:scale-95">
                                 💾 Guardar Alumno
                             </button>
-                            <a href="{{ route('alumnos.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-6 py-2 rounded-lg shadow transition">
+                            <a href="{{ route('alumnos.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-6 py-2.5 rounded-xl transition active:scale-95">
                                 Cancelar
                             </a>
                         </div>

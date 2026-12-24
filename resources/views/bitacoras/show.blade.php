@@ -1,10 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex justify-between items-center no-print">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">📖 Detalle de Entrada de Bitácora</h2>
+            <h2 class="font-semibold text-xl text-slate-900 leading-tight">📖 Detalle de Entrada de Bitácora</h2>
             <div class="flex gap-2">
-                <a href="{{ route('bitacoras.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-lg shadow transition no-print">← Volver al Listado</a>
-                <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition no-print">🖨️ Imprimir / Guardar PDF</button>
+                <a href="{{ route('bitacoras.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl transition active:scale-95 no-print">← Volver al Listado</a>
+                <button onclick="window.print()" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-xl transition active:scale-95 no-print">🖨️ Imprimir / Guardar PDF</button>
             </div>
         </div>
     </x-slot>

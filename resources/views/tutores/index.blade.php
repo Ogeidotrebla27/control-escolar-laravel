@@ -1,10 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-semibold text-xl text-slate-900 leading-tight">
                 👨‍👩‍👧 Listado de Tutores
             </h2>
-            <a href="{{ route('tutores.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition">
+            <a href="{{ route('tutores.create') }}" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg transition">
                 + Nuevo Tutor
             </a>
         </div>
@@ -20,50 +20,54 @@
 
             <!-- ESTADÍSTICAS -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
-                    <p class="text-2xl font-bold text-blue-800">{{ $totalTutores }}</p>
-                    <p class="text-xs text-blue-600 uppercase font-semibold">Total Tutores (con alumnos activos)</p>
+                <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-4 text-center">
+                    <p class="text-2xl font-bold text-slate-900">{{ $totalTutores }}</p>
+                    <p class="text-xs text-slate-600 uppercase font-semibold">Total Tutores (con alumnos activos)</p>
                 </div>
-                <div class="bg-pink-50 border border-pink-200 rounded-lg p-4 text-center">
-                    <p class="text-2xl font-bold text-pink-800">{{ $totalMadres }}</p>
-                    <p class="text-xs text-pink-600 uppercase font-semibold">Madres</p>
+                <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-4 text-center">
+                    <p class="text-2xl font-bold text-slate-900">{{ $totalMadres }}</p>
+                    <p class="text-xs text-slate-600 uppercase font-semibold">Madres</p>
                 </div>
-                <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4 text-center">
-                    <p class="text-2xl font-bold text-indigo-800">{{ $totalPadres }}</p>
-                    <p class="text-xs text-indigo-600 uppercase font-semibold">Padres</p>
+                <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-4 text-center">
+                    <p class="text-2xl font-bold text-slate-900">{{ $totalPadres }}</p>
+                    <p class="text-xs text-slate-600 uppercase font-semibold">Padres</p>
                 </div>
-                <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-                    <p class="text-2xl font-bold text-green-800">{{ $totalResponsables }}</p>
-                    <p class="text-xs text-green-600 uppercase font-semibold">Responsables</p>
+                <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-4 text-center">
+                    <p class="text-2xl font-bold text-slate-900">{{ $totalResponsables }}</p>
+                    <p class="text-xs text-slate-600 uppercase font-semibold">Responsables</p>
                 </div>
-                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
-                    <p class="text-2xl font-bold text-yellow-800">{{ $totalConVive }}</p>
-                    <p class="text-xs text-yellow-600 uppercase font-semibold">Viven con alumno</p>
+                <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-4 text-center">
+                    <p class="text-2xl font-bold text-slate-900">{{ $totalConVive }}</p>
+                    <p class="text-xs text-slate-600 uppercase font-semibold">Viven con alumno</p>
                 </div>
-                <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
-                    <p class="text-2xl font-bold text-gray-800">{{ $totalSinAlumnos }}</p>
-                    <p class="text-xs text-gray-600 uppercase font-semibold">Sin alumnos vinculados</p>
+                <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-4 text-center">
+                    <p class="text-2xl font-bold text-slate-900">{{ $totalSinAlumnos }}</p>
+                    <p class="text-xs text-slate-600 uppercase font-semibold">Sin alumnos vinculados</p>
                 </div>
             </div>
 
             <!-- BUSCADOR Y FILTROS -->
-            <div class="bg-white rounded-lg shadow p-4 mb-6">
+            <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-4 mb-6">
                 <form method="GET" action="{{ route('tutores.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <div class="md:col-span-2">
-                        <label class="block text-xs text-gray-600 font-semibold mb-1">Buscar</label>
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por nombre, apellidos o CURP..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <label class="block text-xs text-slate-600 font-semibold mb-1">Buscar</label>
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por nombre, apellidos o CURP..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                     </div>
                     <div>
-                        <label class="block text-xs text-gray-600 font-semibold mb-1">Ver</label>
-                        <select name="ver" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <label class="block text-xs text-slate-600 font-semibold mb-1">Ver</label>
+                        <select name="ver" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                             <option value="" {{ !request('ver') ? 'selected' : '' }}>Solo con alumnos activos</option>
                             <option value="sin_alumnos" {{ request('ver') === 'sin_alumnos' ? 'selected' : '' }}>Sin alumnos vinculados</option>
                             <option value="todos" {{ request('ver') === 'todos' ? 'selected' : '' }}>Todos (incluye sin alumnos)</option>
                         </select>
                     </div>
                     <div class="flex items-end gap-2">
-                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Filtrar</button>
-                        <a href="{{ route('tutores.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Limpiar</a>
+                        <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-xl font-medium transition active:scale-95">
+                            Filtrar
+                        </button>
+                        <a href="{{ route('tutores.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-medium transition active:scale-95">
+                            Limpiar
+                        </a>
                     </div>
                 </form>
             </div>
@@ -72,19 +76,19 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead class="bg-slate-50">
                                 <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nombre Completo</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">CURP</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Teléfono</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Alumnos a su cargo</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Nombre Completo</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">CURP</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Teléfono</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Alumnos a su cargo</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Acciones</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tbody class="bg-white divide-y divide-slate-200">
                                 @forelse($tutores as $tutor)
-                                <tr class="hover:bg-gray-50">
+                                <tr class="hover:bg-slate-50">
                                     <td class="px-4 py-3 text-sm font-medium text-gray-900">{{ $tutor->apellidos }} {{ $tutor->nombre }}</td>
                                     <td class="px-4 py-3 text-sm text-gray-500 font-mono">{{ $tutor->curp }}</td>
                                     <td class="px-4 py-3 text-sm text-gray-500">{{ $tutor->telefono ?? '—' }}</td>
@@ -110,19 +114,19 @@
 
                                     <td class="px-4 py-3 text-sm">
                                         <div class="flex gap-2">
-                                            <a href="{{ route('tutores.show', $tutor->id) }}" class="text-blue-600 hover:text-blue-900 font-semibold">Ver</a>
-                                            <a href="{{ route('tutores.edit', $tutor->id) }}" class="text-yellow-600 hover:text-yellow-900 font-semibold">Editar</a>
+                                            <a href="{{ route('tutores.show', $tutor->id) }}" class="text-blue-600 hover:text-blue-900 font-semibold px-2 py-1 rounded hover:bg-blue-50">Ver</a>
+                                            <a href="{{ route('tutores.edit', $tutor->id) }}" class="text-yellow-600 hover:text-yellow-900 font-semibold px-2 py-1 rounded hover:bg-yellow-50">Editar</a>
                                             <form action="{{ route('tutores.destroy', $tutor->id) }}" method="POST" class="inline" onsubmit="return confirm('⚠️ ¿Estás seguro de eliminar a {{ $tutor->nombre }} {{ $tutor->apellidos }}?')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-red-600 hover:text-red-900 font-semibold">Eliminar</button>
+                                                <button type="submit" class="text-red-600 hover:text-red-900 font-semibold px-2 py-1 rounded hover:bg-red-50">Eliminar</button>
                                             </form>
                                         </div>
                                     </td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="5" class="px-4 py-8 text-center text-gray-500">No hay tutores registrados</td>
+                                    <td colspan="5" class="px-4 py-8 text-center text-slate-500">No hay tutores registrados</td>
                                 </tr>
                                 @endforelse
                             </tbody>

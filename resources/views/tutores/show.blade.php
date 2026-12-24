@@ -6,17 +6,17 @@
         ['label' => 'Detalle del Tutor'],
     ]" />
     <div class="flex justify-between items-center">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-slate-900 leading-tight">
             👤 Detalle del Tutor
         </h2>
         <div class="flex gap-2">
-            <a href="{{ route('tutores.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
+            <a href="{{ route('tutores.index') }}" class="bg-slate-500 hover:bg-slate-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver al listado">
                 ← Volver
             </a>
                 <a href="{{ route('tutores.edit', $tutor->id) }}" class="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                     ✏️ Editar
                 </a>
-                <a href="{{ route('tutores.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
+                <a href="{{ route('tutores.index') }}" class="bg-slate-500 hover:bg-slate-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
                     ← Volver
                 </a>
             </div>
@@ -25,10 +25,10 @@
 
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
+            <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm overflow-hidden">
+                <div class="p-6 text-slate-900">
                     
-                    <h3 class="text-2xl font-bold text-gray-800 border-b pb-4 mb-4">
+                    <h3 class="text-2xl font-bold text-slate-900 border-b pb-4 mb-4">
                         {{ $tutor->nombre }} {{ $tutor->apellidos }}
                     </h3>
 
@@ -47,16 +47,16 @@
 
                     <!-- SECCIÓN DE ALUMNOS VINCULADOS -->
                     <div class="mt-8 border-t pt-6">
-                        <h4 class="text-lg font-bold text-gray-800 mb-4">👨‍🎓 Alumnos a su cargo</h4>
+                        <h4 class="text-lg font-bold text-slate-900 mb-4">👨‍🎓 Alumnos a su cargo</h4>
                         
                         @if($tutor->alumnos->count() > 0)
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 @foreach($tutor->alumnos as $alumno)
-                                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 flex justify-between items-center">
+                                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 flex justify-between items-center">
                                         <div>
                                             <p class="font-semibold text-blue-900">{{ $alumno->apellidos }} {{ $alumno->nombre }}</p>
-                                            <p class="text-xs text-gray-600">{{ $alumno->grado }}° "{{ $alumno->grupo }}"</p>
-                                            <p class="text-xs text-gray-500 mt-1">
+                                            <p class="text-xs text-slate-600">{{ $alumno->grado }}° "{{ $alumno->grupo }}"</p>
+                                            <p class="text-xs text-slate-500 mt-1">
                                                 <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] uppercase font-bold">
                                                     {{ $alumno->pivot->tipo_relacion }}
                                                 </span>

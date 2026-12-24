@@ -1,14 +1,14 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-slate-900 leading-tight">
             📷 Escáner QR
         </h2>
         @if(request()->boolean('kiosco'))
-            <a href="{{ route('escaner') }}" class="bg-gray-600 hover:bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
+            <a href="{{ route('escaner') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl transition active:scale-95">
                 Salir del modo kiosco
             </a>
         @else
-            <a href="{{ route('escaner', ['kiosco' => true]) }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition">
+            <a href="{{ route('escaner', ['kiosco' => true]) }}" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-xl transition active:scale-95">
                 🖥️ Modo Kiosco
             </a>
         @endif
@@ -18,48 +18,48 @@
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
 
             @if(request()->boolean('kiosco'))
-                <div class="bg-indigo-900 text-white rounded-lg p-6 mb-6 border border-indigo-700 shadow-lg">
+                <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-6 mb-6">
                     <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-xl font-bold flex items-center gap-2">
+                        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
                             🏫 MODO KIOSCO - CONTROL DE ACCESO
                         </h3>
-                        <span class="bg-indigo-700 text-indigo-100 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase">
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase">
                             Cámara activa
                         </span>
                     </div>
-                    <p class="text-indigo-200 mb-4">
+                    <p class="text-slate-600 mb-4">
                         Muestre la credencial frente a la cámara para validar el acceso.
                     </p>
-                    <div id="reader" class="w-full max-w-md mx-auto bg-white rounded-lg shadow-2xl border-4 border-indigo-500"></div>
+                    <div id="reader" class="w-full max-w-md mx-auto bg-slate-50 rounded-xl border border-slate-200"></div>
                     <div id="result" class="mt-6 hidden">
-                        <div id="resultado-box" class="p-4 rounded-lg text-center"></div>
+                        <div id="resultado-box" class="p-6 rounded-xl text-center"></div>
                     </div>
                 </div>
             @else
-                <div class="bg-white rounded-lg shadow p-6 border border-gray-200 mb-6">
-                    <h3 class="text-lg font-bold text-gray-800 mb-4">📷 Escáner de Credenciales QR</h3>
-                    <p class="text-gray-600 mb-6">
+                <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-6 mb-6">
+                    <h3 class="text-lg font-bold text-slate-900 mb-4">📷 Escáner de Credenciales QR</h3>
+                    <p class="text-slate-600 mb-6">
                         Use la cámara de su dispositivo para leer el código QR de una credencial escolar o de trabajador.
                         Al escanear, se mostrará la ficha verificada del alumno o personal.
                     </p>
 
                     <div class="flex flex-col md:flex-row gap-6 items-start">
                         <div class="w-full md:w-1/2">
-                            <div id="reader" class="w-full max-w-md mx-auto bg-gray-50 rounded-lg shadow border border-gray-200"></div>
+                            <div id="reader" class="w-full max-w-md mx-auto bg-slate-50 rounded-xl border border-slate-200"></div>
                         </div>
                         <div class="w-full md:w-1/2">
                             <div id="resultado" class="hidden">
-                                <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                                <div class="bg-green-100 border border-green-200 rounded-xl p-4 mb-4">
                                     <h4 class="text-green-800 font-bold mb-2">✓ Credencial válida</h4>
                                     <p id="resultado-tipo" class="text-sm text-green-700 mb-2"></p>
-                                    <p id="resultado-nombre" class="text-lg font-bold text-gray-900 mb-2"></p>
-                                    <p id="resultado-detalle" class="text-sm text-gray-600 mb-3"></p>
-                                    <button onclick="reiniciarEscaneo()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Escanear otra</button>
+                                    <p id="resultado-nombre" class="text-lg font-bold text-slate-900 mb-2"></p>
+                                    <p id="resultado-detalle" class="text-sm text-slate-600 mb-3"></p>
+                                    <button onclick="reiniciarEscaneo()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Escanear otra</button>
                                 </div>
-                                <div class="bg-red-50 border border-red-200 rounded-lg p-4 hidden" id="resultado-error">
+                                <div class="bg-red-100 border border-red-200 rounded-xl p-4 hidden" id="resultado-error">
                                     <h4 class="text-red-800 font-bold mb-2">✗ Credencial inválida</h4>
                                     <p id="resultado-mensaje" class="text-sm text-red-700 mb-3"></p>
-                                    <button onclick="reiniciarEscaneo()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Escanear otra</button>
+                                    <button onclick="reiniciarEscaneo()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Escanear otra</button>
                                 </div>
                             </div>
                         </div>
@@ -67,8 +67,8 @@
                 </div>
 
                 <div class="mt-8">
-                    <h4 class="text-lg font-bold text-gray-800 mb-3">Información</h4>
-                    <ul class="list-disc list-inside text-gray-600 space-y-2">
+                    <h4 class="text-lg font-bold text-slate-900 mb-3">Información</h4>
+                    <ul class="list-disc list-inside text-slate-600 space-y-2">
                         <li>El escáner utiliza la cámara trasera por defecto.</li>
                         <li>Si el token no se encuentra, se mostrará un error.</li>
                         <li>Cada escaneo exitoso se registra en la bitácora del sistema.</li>

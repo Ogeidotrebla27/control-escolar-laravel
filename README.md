@@ -90,17 +90,22 @@ Sistema integral de gestión escolar desarrollado con **Laravel 13** y **Tailwin
 *   Integrado en: `alumnos/show.blade.php`, `alumnos/edit.blade.php`, `personal/show.blade.php`, `personal/edit.blade.php`.
 *   **Nota:** La cámara solo está en vistas `edit` (no en `create`) porque en creación el registro aún no tiene ID para asociar la foto.
 
-### 📷 Escáner QR y Modo Kiosco — Fase 5
-*   **Rutas**: `GET /escaner`, `POST /escaner/registrar`, `GET /escaner/bitacora` (middleware `auth`, `verified`)
-*   **Vista escáner**: `resources/views/escaneo/index.blade.php` con librería `html5-qrcode` servida localmente desde `public/js/html5-qrcode.min.js` (sin depender de CDN externo)
-*   **Vista bitácora**: `resources/views/escaneo/bitacora.blade.php` con filtros por fecha (desde/hasta), tipo de evento (entrada/salida/biblioteca/control) y buscador por nombre, matrícula, CURP o token
-*   **Controlador**: `EscaneoController` con métodos `index`, `registrar`, `bitacora`
-*   **Modelo**: `Escaneo` con tabla `escaneos` (campos: `alumno_id`, `personal_id`, `tipo_evento`, `token_valido`, `ip_origen`, `dispositivo`, timestamps)
-*   **Acceso**: Icono 📷 en menú lateral (desktop y móvil responsive) + botón en dashboard "Accesos Rápidos"
-*   **Autorización**: Gate `ver escaneo` definido en `AppServiceProvider` — roles permitidos: Administrador, Director, Administrativo, Docente
-*   **Modo kiosco**: Parámetro `?kiosco=1` en la misma vista (pantalla completa, sin menú ni distracciones, cámara siempre activa, mensajes grandes de acceso concedido/denegado)
-*   **Resultado de lectura**: Redirige a la vista pública `/validar/{token}` (ya existente, Fase 4) que muestra ficha verificada del alumno o personal con fotografía
-*   **⚠️ Nota importante:** La cámara requiere HTTPS (navegadores bloquean `getUserMedia()` en HTTP sobre IP de red local). Funciona plenamente cuando el dominio `soycuauhtemoc.org` esté activo con SSL vía Cloudflare DNS-01 (Fase 6). Para pruebas locales se puede usar `http://localhost:8000/escaner` desde el propio PC.
+### 🎨 Rediseño UI — Estilo Cristal / Glassmorphism
+
+El sistema cuenta con un rediseño completo de la interfaz de usuario inspirado en **Spatial UI Concept (pixelcube)**, adaptado con paleta institucional clara y efectos cristal/glassmorphism.
+
+**Elementos implementados:**
+*   **Paleta institucional**: Azul institucional (`blue-900` / `#1e3a8a`) como color primario, grises pizarra (`slate-50` a `slate-900`) para fondos y textos, acentos en verde institucional para acciones positivas y rojo suave para peligro.
+*   **Tipografía**: **Inter** (pesos 300–900) cargada desde Bunny.net, reemplazo de Figtree.
+*   **Efecto cristal / glassmorphism**: Tarjetas, sidebar y navbar con fondo translúcido (`bg-white/85 backdrop-blur-md border border-white/50`), sombras suaves y bordes definidos.
+*   **Fondo institucional**: Gradiente azul-pizarra con patrón sutil de fondo (escuelas, lápices, libros) para que el efecto de difuminado (blur) sea visible.
+*   **Sidebar izquierdo**: Barra de navegación lateral colapsable en escritorio y menú hamburguesa en móvil, reemplazando la barra superior anterior.
+*   **Botones unificados**: Primario (`bg-blue-900 hover:bg-blue-800 text-white`), secundario (`bg-slate-100 hover:bg-slate-200 text-slate-700`), peligro (`bg-red-100 hover:bg-red-200 text-red-700`).
+*   **Tarjetas cristal**: Fondo blanco translúcido con borde sutil y sombra suave en dashboard, listados, formularios y pantallas de detalle.
+*   **Tablas estandarizadas**: Encabezado `slate-50`, filas con hover suave, bordes `slate-200`.
+*   **Vistas de impresión**: Credenciales y constancias con estilo institucional ajustado.
+
+**⚠️ Observación pendiente (Instalación PWA):** La instalación como aplicación PWA desde el navegador (prompt de "Instalar app") requiere que el dominio `soycuauhtemoc.org` tenga SSL activo vía Cloudflare DNS-01 (Fase 6). Actualmente, en entorno de desarrollo local (HTTP sobre IP de red local), el navegador puede no mostrar el prompt de instalación. La funcionalidad PWA (Service Worker, manifest.json, vista offline) está completamente implementada y operativa.
 
 ### 📅 Gestión de Ciclos Escolares
 
@@ -388,7 +393,8 @@ php artisan test
 | **PWA (Progressive Web App)** | ✅ Operativo | manifest.json, Service Worker (Cache First/Network Only), vista offline, meta etiquetas Apple/Android, instalación como app standalone |
 | **Captura de Fotografía Infantil** | ✅ Operativo | Cámara + archivo tradicional, procesamiento 450×600px JPEG 80%, relación polimórfica fotos, integrado en fichas y editar de alumnos y personal |
 | **Credenciales, Constancias y Validación QR** | ✅ Operativo | Credencial CR80 alumno y personal con frente/reverso, constancia de estudios y laboral con firma/sello, vista pública `/validar/{token}`, QR incrustado en PDFs |
-| **Escáner QR y Modo Kiosco** | ⚠️ Parcial | Rutas, controlador, modelo, vista escáner, vista bitácora, menú, dashboard, Gate de autorización y modo kiosco implementados. Cámara pendiente de HTTPS activo (bloqueada en HTTP sobre IP de red local). |
+| **Escáner QR y Modo Kiosco** | ✅ Implementado (parcial) | Rutas, controlador, modelo, vista escáner, vista bitácora, menú, dashboard y modo kiosco listos. Cámara pendiente de HTTPS activo (Fase 6 / Cloudflare). |
+| **Rediseño UI — Estilo Cristal** | ✅ Implementado | Sidebar izquierdo, fondo institucional con gradiente, tarjetas cristal con backdrop-blur, botones unificados, tablas estandarizadas, tipografía Inter. Instalación PWA pendiente de SSL (Fase 6). |
 
 #### Observaciones Pendientes (Fase 4) — CORREGIDAS ✅
 1. **Escudo y datos en mismo nivel**: ✅ Corregido en credenciales y constancias (tabla con escudo y datos en celdas adyacentes, mismo nivel horizontal).

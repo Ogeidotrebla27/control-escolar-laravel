@@ -69,14 +69,14 @@
             ['label' => 'Credencial Escolar'],
         ]" />
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-semibold text-xl text-slate-900 leading-tight">
                 🎓 Credencial Escolar - {{ $alumno->nombre_completo }}
             </h2>
             <div class="flex gap-2">
-                <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Imprimir credencial">
+                <button onclick="window.print()" class="bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-xl transition active:scale-95" title="Imprimir credencial">
                     🖨️ Imprimir Credencial
                 </button>
-                <a href="{{ route('alumnos.show', $alumno->id) }}" class="bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition" title="Volver a la ficha">
+                <a href="{{ route('alumnos.show', $alumno->id) }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold px-4 py-2 rounded-xl transition active:scale-95" title="Volver a la ficha">
                     ← Volver a la ficha
                 </a>
             </div>
@@ -85,8 +85,8 @@
 
     <div class="py-12">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-gray-200">
-                <div class="p-6 text-gray-900">
+            <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm overflow-hidden">
+                <div class="p-6 text-slate-900">
         <div class="cred-card frente">
             <table class="encabezado">
                 <tr>

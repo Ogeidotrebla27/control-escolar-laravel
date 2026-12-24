@@ -6,10 +6,10 @@
     ]" />
 
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-semibold text-xl text-slate-900 leading-tight">
                 📖 Bitácora Escolar
             </h2>
-            <a href="{{ route('bitacoras.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg shadow transition">
+            <a href="{{ route('bitacoras.create') }}" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg transition">
                 + Nueva Entrada
             </a>
         </div>
@@ -23,12 +23,11 @@
                 </div>
             @endif
 
-            <!-- FILTROS -->
-            <div class="bg-white rounded-lg shadow p-4 mb-6">
+            <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-4 mb-6">
                 <form method="GET" action="{{ route('bitacoras.index') }}" class="grid grid-cols-1 md:grid-cols-5 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Filtrar por Tipo</label>
-                        <select name="tipo" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Filtrar por Tipo</label>
+                        <select name="tipo" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                             <option value="">Todos</option>
                             <option value="alumno" {{ request('tipo') == 'alumno' ? 'selected' : '' }}>Alumnos</option>
                             <option value="escuela" {{ request('tipo') == 'escuela' ? 'selected' : '' }}>Eventos de la Escuela</option>
@@ -37,8 +36,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Filtrar por Categoría</label>
-                        <select name="categoria" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Filtrar por Categoría</label>
+                        <select name="categoria" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                             <option value="">Todas</option>
                             <option value="conducta" {{ request('categoria') == 'conducta' ? 'selected' : '' }}>Conducta</option>
                             <option value="felicitacion" {{ request('categoria') == 'felicitacion' ? 'selected' : '' }}>Felicitación</option>
@@ -49,16 +48,16 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Filtrar por Origen</label>
-                        <select name="origen" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Filtrar por Origen</label>
+                        <select name="origen" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                             <option value="">Todos</option>
                             <option value="manual" {{ request('origen') == 'manual' ? 'selected' : '' }}>Manual</option>
                             <option value="auto" {{ request('origen') == 'auto' ? 'selected' : '' }}>Automático</option>
                         </select>
                     </div>
                     <div class="flex items-end md:col-span-2 gap-2">
-                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm font-semibold w-full md:w-auto">Filtrar</button>
-                        <a href="{{ route('bitacoras.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg text-sm font-semibold w-full md:w-auto text-center">Limpiar</a>
+                        <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white px-6 py-2 rounded-xl font-medium transition active:scale-95 w-full md:w-auto">Filtrar</button>
+                        <a href="{{ route('bitacoras.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-2 rounded-xl font-medium transition active:scale-95 w-full md:w-auto text-center">Limpiar</a>
                     </div>
                 </form>
             </div>
@@ -66,11 +65,11 @@
             <!-- LISTA DE BITÁCORAS -->
             <div class="space-y-4">
                 @forelse($bitacoras as $bitacora)
-                    <div class="bg-white rounded-lg shadow p-4 border-l-4 
-                        @if($bitacora->categoria == 'conducta') border-red-500 
-                        @elseif($bitacora->categoria == 'felicitacion') border-green-500
-                        @elseif($bitacora->categoria == 'logro') border-yellow-500
-                        @else border-blue-500 @endif">
+                    <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-4
+                        @if($bitacora->categoria == 'conducta') border-red-200
+                        @elseif($bitacora->categoria == 'felicitacion') border-green-200
+                        @elseif($bitacora->categoria == 'logro') border-yellow-200
+                        @else border-blue-200 @endif">
                         
                         <div class="flex justify-between items-start">
                             <div>
@@ -83,7 +82,7 @@
                                     {{ str_replace('_', ' ', $bitacora->categoria) }}
                                 </span>
                                 
-                                <h3 class="font-bold text-gray-800">
+                                <h3 class="font-bold text-slate-900">
                                     @if($bitacora->entidad_type == 'App\Models\Alumno' && $bitacora->entidad)
                                         <a href="{{ route('bitacoras.show', $bitacora->id) }}" class="hover:underline">Alumno: {{ $bitacora->entidad->apellidos }} {{ $bitacora->entidad->nombre }}</a>
                                     @elseif($bitacora->entidad_type == 'App\Models\Personal' && $bitacora->entidad)
@@ -94,16 +93,16 @@
                                         <a href="{{ route('bitacoras.show', $bitacora->id) }}" class="hover:underline">Evento General de la Escuela</a>
                                     @endif
                                 </h3>
-                                <p class="text-sm text-gray-600 mt-1">{{ $bitacora->descripcion }}</p>
+                                <p class="text-sm text-slate-600 mt-1">{{ $bitacora->descripcion }}</p>
                             </div>
                             
-                            <div class="text-right text-xs text-gray-500">
+                            <div class="text-right text-xs text-slate-500">
                                 <p>Registrado por: <strong>{{ $bitacora->user->name ?? 'Sistema' }}</strong></p>
                                 <p>{{ $bitacora->created_at->format('d/m/Y H:i') }}</p>
                                 
-                                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold @if($bitacora->origen == 'auto') bg-gray-100 text-gray-700 @else bg-blue-100 text-blue-700 @endif">{{ ucfirst($bitacora->origen) }}</span>
+                                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold @if($bitacora->origen == 'auto') bg-slate-100 text-slate-700 @else bg-blue-100 text-blue-700 @endif">{{ ucfirst($bitacora->origen) }}</span>
                                 @if($bitacora->archivo_evidencia)
-                                    <a href="{{ asset($bitacora->archivo_evidencia) }}" target="_blank" class="inline-block mt-2 text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ asset($bitacora->archivo_evidencia) }}" target="_blank" class="inline-block mt-2 text-blue-600 hover:text-blue-900 font-semibold px-2 py-1 rounded hover:bg-blue-50">
                                         📎 Ver Evidencia
                                     </a>
                                 @endif
@@ -111,7 +110,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="bg-white rounded-lg shadow p-8 text-center text-gray-500">
+                    <div class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm p-8 text-center text-slate-500">
                         No hay registros en la bitácora con los filtros seleccionados.
                     </div>
                 @endforelse

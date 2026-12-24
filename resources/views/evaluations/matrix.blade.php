@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                <h2 class="font-semibold text-xl text-slate-900 leading-tight">
                     📝 Sábana de Captura - {{ $grado }}° {{ $grupo }} - Periodo {{ $period }}
                 </h2>
                 <p class="text-sm text-gray-600">{{ $schoolCycle->nombre_formateado }}</p>
@@ -23,7 +23,7 @@
                 <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">{{ session('error') }}</div>
             @endif
 
-            <form method="POST" action="{{ route('evaluaciones.matrix.store') }}" class="bg-white rounded-lg shadow overflow-hidden">
+            <form method="POST" action="{{ route('evaluaciones.matrix.store') }}" class="bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm overflow-hidden">
                 @csrf
                 <input type="hidden" name="school_cycle_id" value="{{ $schoolCycle->id }}">
                 <input type="hidden" name="grado" value="{{ $grado }}">
@@ -89,10 +89,10 @@
                             <strong>Escala:</strong> 5.0 - 10.0 (un decimal) | <strong>Mínimo aprobatorio:</strong> 6.0
                         </div>
                         <div class="flex gap-3">
-                            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded-lg shadow transition">
+                            <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-6 py-2.5 rounded-xl transition active:scale-95">
                                 💾 Guardar todas las calificaciones
                             </button>
-                            <a href="{{ route('evaluaciones.index', ['school_cycle_id' => $schoolCycle->id]) }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-6 py-2 rounded-lg">Cancelar</a>
+                            <a href="{{ route('evaluaciones.index', ['school_cycle_id' => $schoolCycle->id]) }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-6 py-2.5 rounded-xl transition active:scale-95">Cancelar</a>
                         </div>
                     </div>
                 </div>

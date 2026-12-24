@@ -115,6 +115,39 @@
 2. **Dependencia de Cloudflare/HTTPS**: La cámara se desplegará completamente cuando el dominio `soycuauhtemoc.org` tenga SSL activo vía Cloudflare DNS-01 (Fase 6).
 3. **Prueba local alternativa**: Desde el propio PC se puede probar en `http://localhost:8000/escaner` (localhost se considera origen seguro).
 
+---
+
+### Fase 5.1: Rediseño UI — Estilo Cristal / Glassmorphism — [x] COMPLETADA
+*Objetivo: Dar un estilo definitivo, formal y ordenado a toda la interfaz de usuario con efectos cristal/glassmorphism.*
+
+**Elementos implementados:**
+- [x] Paleta institucional definida en `tailwind.config.js` y `app.css` (azul institucional `#1e3a8a`, grises pizarra, acentos verde/rojo)
+- [x] Tipografía Inter (pesos 300–900) cargada desde Bunny.net, reemplazando a Figtree
+- [x] Fondo institucional con gradiente azul-pizarra y patrón SVG sutil de fondo para que el blur se note
+- [x] Sidebar izquierdo colapsable (desktop) y menú hamburguesa (móvil), reemplazando la barra superior anterior
+- [x] Botones unificados: primario `bg-blue-900`, secundario `bg-slate-100`, peligro `bg-red-100`
+- [x] Tarjetas cristal `bg-white/85 backdrop-blur-md border border-white/50 rounded-xl shadow-sm`
+- [x] Tablas estandarizadas con encabezado `bg-slate-50`, filas `hover:bg-slate-50`
+- [x] Vistas de impresión con estilo institucional ajustado
+- [x] Todos los botones tienen contraste adecuado (ningún botón blanco sobre fondo claro)
+
+**Archivos modificados:**
+- `tailwind.config.js` — colores institucionales, fuente Inter, backdropBlur hasta `3xl`, gradientes de fondo
+- `resources/css/app.css` — variables `@theme`, patrón SVG educativo de fondo
+- `resources/views/layouts/app.blade.php` — fuente Inter, fondo estructurado, sidebar izquierdo, header superior
+- `resources/views/layouts/navigation.blade.php` — sidebar vertical con área de usuario y dropdown
+- `resources/views/components/nav-link.blade.php` — clases unificadas para menú lateral
+- `resources/views/components/responsive-nav-link.blade.php` — clases unificadas para menú móvil
+- `resources/views/components/dropdown.blade.php` — fondo cristal translúcido
+- `resources/views/components/dropdown-link.blade.php` — hover en azul institucional
+- `resources/views/components/breadcrumbs.blade.php` — colores slate
+- `resources/views/components/text-input.blade.php` — bordes suaves y focus en azul institucional
+- `resources/views/components/primary-button.blade.php` — botón primario azul institucional
+- Todas las vistas de listados, formularios, detalle, impresión, dashboard, escáner y autenticación actualizadas
+
+**Observaciones Pendientes (Rediseño UI):**
+- **Instalación PWA (prompt "Instalar app")**: Requiere que el dominio `soycuauhtemoc.org` tenga SSL activo vía Cloudflare DNS-01 (Fase 6). En entorno de desarrollo local (HTTP sobre IP de red local), el navegador puede no mostrar el prompt de instalación. La funcionalidad PWA (Service Worker, `manifest.json`, vista offline) está completamente implementada y operativa.
+
 ### Fase 6: Integración de Correo SMTP y Despliegue en Ubuntu Server
 *Objetivo: Poner el sistema en producción local con HTTPS real y respaldo automatizado.*
 - [ ] Configurar variables SMTP de Zoho (`notificaciones@soycuauhtemoc.org`) en `.env` con manejo seguro de excepciones (`try/catch`) para que el sistema nunca falle si no hay salida a internet.
