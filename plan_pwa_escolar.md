@@ -90,7 +90,7 @@
 20. **Márgenes de 2 cm en constancias**: ✅ `@page{size:letter;margin:20mm}` aplica a los 4 lados (arriba, abajo, izquierda, derecha). Espaciador y footer ajustados para que todo quepa en una sola página tamaño carta.
 21. **Sello institucional en reverso de credenciales**: ✅ Eliminado el recuadro del sello (`sello-area`) del reverso de ambas credenciales (alumno y personal) porque quedaba fuera de los límites de la credencial CR80. Queda solo la línea de firma del director.
 
-### Fase 5: Módulo Escáner QR y Modo Kiosco — [ ] PENDIENTE
+### Fase 5: Módulo Escáner QR y Modo Kiosco — [x] COMPLETADA (parcial)
 *Objetivo: Lectura rápida de credenciales con cámara desde celulares, tablets o PC de dirección.*
 
 **Decisiones tomadas:**
@@ -99,12 +99,21 @@
 - **Bitácora de lecturas**: Registra alumno/personal, fecha, hora, tipo de evento. Filtros por fecha y tipo de evento. Roles con acceso: Administrador, Director, Administrativos, Docentes.
 - **Modo kiosco**: Parámetro `?kiosco=1` en la misma vista (no vista separada). Pantalla completa, sin menú ni distracciones, cámara siempre activa, mensajes grandes.
 
-- [ ] Crear vista `/escaner` usando `html5-qrcode` para leer el QR de la credencial y mostrar inmediatamente la ficha verificada del alumno con su fotografía.
-- [ ] Registrar bitácora básica de lecturas (alumno, fecha, hora, tipo de evento).
-- [ ] Agregar icono de escáner en menú lateral y botón en dashboard.
-- [ ] Implementar modo kiosco con parámetro `?kiosco=1`.
-- [ ] Crear tabla `escaneos` y modelo `Escaneo` para bitácora de lecturas.
-- [ ] Crear controlador `EscaneoController` con métodos `index`, `registrar`, `bitacora`.
+**Elementos implementados:**
+- [x] Vista `/escaner` usando `html5-qrcode` (librería servida localmente en `public/js/html5-qrcode.min.js`, sin CDN externo)
+- [x] Registro de bitácora de lecturas (alumno, fecha, hora, tipo de evento, IP, dispositivo)
+- [x] Icono de escáner en menú lateral (desktop y móvil responsive)
+- [x] Botón de escáner en dashboard ("Accesos Rápidos")
+- [x] Modo kiosco con parámetro `?kiosco=1`
+- [x] Tabla `escaneos` y modelo `Escaneo` para bitácora de lecturas
+- [x] Controlador `EscaneoController` con métodos `index`, `registrar`, `bitacora`
+- [x] Vista de bitácora `resources/views/escaneo/bitacora.blade.php` con filtros y paginación
+- [x] Gate de autorización `ver escaneo` para roles: Administrador, Director, Administrativos, Docentes
+
+#### Observaciones Pendientes (Fase 5)
+1. **Cámara no activa en HTTP sobre IP de red local**: Los navegadores bloquean `getUserMedia()` en conexiones no seguras (HTTP sobre `192.168.x.x`). La cámara solo funciona en `https://` o `http://localhost`.
+2. **Dependencia de Cloudflare/HTTPS**: La cámara se desplegará completamente cuando el dominio `soycuauhtemoc.org` tenga SSL activo vía Cloudflare DNS-01 (Fase 6).
+3. **Prueba local alternativa**: Desde el propio PC se puede probar en `http://localhost:8000/escaner` (localhost se considera origen seguro).
 
 ### Fase 6: Integración de Correo SMTP y Despliegue en Ubuntu Server
 *Objetivo: Poner el sistema en producción local con HTTPS real y respaldo automatizado.*

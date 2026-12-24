@@ -54,6 +54,9 @@
                         <a href="{{ route('bitacoras.index') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-lg font-semibold text-sm">📓 Bitácora</a>
                         <a href="{{ route('tutores.index') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg font-semibold text-sm">👨‍👩‍👧‍👦 Tutores</a>
                         <a href="{{ route('personal.index') }}" class="bg-orange-600 hover:bg-orange-700 text-white px-5 py-2 rounded-lg font-semibold text-sm">👔 Personal</a>
+                        @if(auth()->user()->can('ver escaneo') || auth()->user()->hasAnyRole(['Administrador', 'Director', 'Administrativo', 'Docente']))
+                        <a href="{{ route('escaner') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg font-semibold text-sm">📷 Escáner QR</a>
+                        @endif
                         @role('Administrador')
                         <a href="{{ route('ciclos-escolares.index') }}" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-2 rounded-lg font-semibold text-sm">📅 Ciclos</a>
                         @endrole

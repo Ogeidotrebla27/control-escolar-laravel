@@ -40,6 +40,12 @@
                     </x-nav-link>
                     @endif
 
+                    @if(auth()->user()->can('ver escaneo') || auth()->user()->hasAnyRole(['Administrador', 'Director', 'Administrativo', 'Docente']))
+                    <x-nav-link :href="route('escaner')" :active="request()->routeIs('escaner.*')">
+                        📷 {{ __('Escáner QR') }}
+                    </x-nav-link>
+                    @endif
+
                     @if(auth()->user()->can('ver calificaciones'))
                     <x-nav-link :href="route('evaluaciones.index')" :active="request()->routeIs('evaluaciones.*')">
                         {{ __('Evaluaciones') }}
@@ -157,6 +163,12 @@
             @if(auth()->user()->can('ver bitacora') || auth()->user()->hasAnyRole(['Administrador', 'Director', 'Administrativo', 'Docente']))
             <x-responsive-nav-link :href="route('bitacoras.index')" :active="request()->routeIs('bitacoras.*')">
                 {{ __('Bitácora') }}
+            </x-responsive-nav-link>
+            @endif
+
+            @if(auth()->user()->can('ver escaneo') || auth()->user()->hasAnyRole(['Administrador', 'Director', 'Administrativo', 'Docente']))
+            <x-responsive-nav-link :href="route('escaner')" :active="request()->routeIs('escaner.*')">
+                📷 {{ __('Escáner QR') }}
             </x-responsive-nav-link>
             @endif
 

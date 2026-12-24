@@ -81,7 +81,7 @@
     </div>
 
     @push('scripts')
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script src="/js/html5-qrcode.min.js" type="text/javascript"></script>
     <script>
         let html5QrcodeScanner = null;
         let escaneoActivo = false;
@@ -90,6 +90,13 @@
         function iniciarEscaneo() {
             const readerElement = document.getElementById('reader');
             if (!readerElement) return;
+
+            // Verificar que la librería cargó correctamente
+            if (typeof Html5QrcodeScanner === 'undefined') {
+                console.error('html5-qrcode no cargó correctamente.');
+                mostrarResultadoError('La librería del escáner no está disponible. Verifique la conexión al servidor.');
+                return;
+            }
 
             html5QrcodeScanner = new Html5QrcodeScanner(
                 "reader",
@@ -114,8 +121,14 @@
             html5QrcodeScanner.clear();
 
             // Extraer el token de la URL del QR
-            const url = new URL(decodedText, window.location.origin);
-            const token = url.pathname.replace('/validar/', '');
+            let token = '';
+            try {
+                const url = new URL(decodedText, window.location.origin);
+                token = url.pathname.replace('/validar/', '');
+            } catch (e) {
+                // Si no es una URL completa, asumir que es el token directo
+                token = decodedText.replace('/validar/', '').replace(/\//g, '');
+            }
 
             registrarEscaneo(token);
         }

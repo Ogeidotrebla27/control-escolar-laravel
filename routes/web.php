@@ -1,15 +1,16 @@
 <?php
 
+use App\Http\Controllers\AlumnoController;
+use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\ConfiguracionController;
+use App\Http\Controllers\CredencialController;
+use App\Http\Controllers\EscaneoController;
+use App\Http\Controllers\EvaluationController;
+use App\Http\Controllers\ListadoController;
 use App\Http\Controllers\PersonalController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\AlumnoController;
-use App\Http\Controllers\TutorController;
-use App\Http\Controllers\BitacoraController;
-use App\Http\Controllers\ListadoController;
-use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\SchoolCycleController;
-use App\Http\Controllers\CredencialController;
+use App\Http\Controllers\TutorController;
 use App\Models\Alumno;
 use App\Models\Personal;
 use App\Models\Tutor;
@@ -93,8 +94,8 @@ Route::post('/alumnos/{id}/foto', [AlumnoController::class, 'subirFoto'])->name(
 Route::get('/alumnos/{id}/credencial/pdf', [CredencialController::class, 'credencialAlumnoPrint'])->name('alumnos.credencial.pdf')->middleware('auth');
 Route::get('/alumnos/{id}/constancia/pdf', [CredencialController::class, 'constanciaEstudiosAlumnoPrint'])->name('alumnos.constancia.pdf')->middleware('auth');
 
-    // Ruta para subir foto de personal desde cámara (AJAX)
-    Route::post('/personal/{id}/foto', [PersonalController::class, 'subirFoto'])->name('personal.subirFoto')->middleware('auth');
+// Ruta para subir foto de personal desde cámara (AJAX)
+Route::post('/personal/{id}/foto', [PersonalController::class, 'subirFoto'])->name('personal.subirFoto')->middleware('auth');
 
 // Ahora sí, el resource
 Route::resource('alumnos', AlumnoController::class)->middleware('auth');
@@ -108,19 +109,28 @@ Route::resource('tutores', TutorController::class)->middleware('auth');
 // ==========================================
 // RUTAS DE PERSONAL
 // ==========================================
-Route::get('/personal/buscar', [\App\Http\Controllers\PersonalController::class, 'buscar'])->name('personal.buscar')->middleware('auth');
+Route::get('/personal/buscar', [PersonalController::class, 'buscar'])->name('personal.buscar')->middleware('auth');
 Route::get('/personal/{id}/print', [PersonalController::class, 'print'])->name('personal.print')->middleware('auth');
 
 // Credenciales y constancias de personal
 Route::get('/personal/{id}/credencial/pdf', [CredencialController::class, 'credencialPersonalPrint'])->name('personal.credencial.pdf')->middleware('auth');
 Route::get('/personal/{id}/constancia/pdf', [CredencialController::class, 'constanciaLaboralPersonalPrint'])->name('personal.constancia.pdf')->middleware('auth');
 
-Route::resource('personal', \App\Http\Controllers\PersonalController::class)->middleware('auth');
+Route::resource('personal', PersonalController::class)->middleware('auth');
 
 // ==========================================
 // RUTAS DE BITÁCORA
 // ==========================================
 Route::resource('bitacoras', BitacoraController::class)->middleware('auth');
+
+// ==========================================
+// RUTAS DE ESCÁNER QR (Fase 5)
+// ==========================================
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/escaner', [EscaneoController::class, 'index'])->name('escaner');
+    Route::post('/escaner/registrar', [EscaneoController::class, 'registrar'])->name('escaner.registrar');
+    Route::get('/escaner/bitacora', [EscaneoController::class, 'bitacora'])->name('escaner.bitacora');
+});
 
 // ==========================================
 // RUTAS DE LISTADOS

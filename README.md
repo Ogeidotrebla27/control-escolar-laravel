@@ -90,6 +90,18 @@ Sistema integral de gestión escolar desarrollado con **Laravel 13** y **Tailwin
 *   Integrado en: `alumnos/show.blade.php`, `alumnos/edit.blade.php`, `personal/show.blade.php`, `personal/edit.blade.php`.
 *   **Nota:** La cámara solo está en vistas `edit` (no en `create`) porque en creación el registro aún no tiene ID para asociar la foto.
 
+### 📷 Escáner QR y Modo Kiosco — Fase 5
+*   **Rutas**: `GET /escaner`, `POST /escaner/registrar`, `GET /escaner/bitacora` (middleware `auth`, `verified`)
+*   **Vista escáner**: `resources/views/escaneo/index.blade.php` con librería `html5-qrcode` servida localmente desde `public/js/html5-qrcode.min.js` (sin depender de CDN externo)
+*   **Vista bitácora**: `resources/views/escaneo/bitacora.blade.php` con filtros por fecha (desde/hasta), tipo de evento (entrada/salida/biblioteca/control) y buscador por nombre, matrícula, CURP o token
+*   **Controlador**: `EscaneoController` con métodos `index`, `registrar`, `bitacora`
+*   **Modelo**: `Escaneo` con tabla `escaneos` (campos: `alumno_id`, `personal_id`, `tipo_evento`, `token_valido`, `ip_origen`, `dispositivo`, timestamps)
+*   **Acceso**: Icono 📷 en menú lateral (desktop y móvil responsive) + botón en dashboard "Accesos Rápidos"
+*   **Autorización**: Gate `ver escaneo` definido en `AppServiceProvider` — roles permitidos: Administrador, Director, Administrativo, Docente
+*   **Modo kiosco**: Parámetro `?kiosco=1` en la misma vista (pantalla completa, sin menú ni distracciones, cámara siempre activa, mensajes grandes de acceso concedido/denegado)
+*   **Resultado de lectura**: Redirige a la vista pública `/validar/{token}` (ya existente, Fase 4) que muestra ficha verificada del alumno o personal con fotografía
+*   **⚠️ Nota importante:** La cámara requiere HTTPS (navegadores bloquean `getUserMedia()` en HTTP sobre IP de red local). Funciona plenamente cuando el dominio `soycuauhtemoc.org` esté activo con SSL vía Cloudflare DNS-01 (Fase 6). Para pruebas locales se puede usar `http://localhost:8000/escaner` desde el propio PC.
+
 ### 📅 Gestión de Ciclos Escolares
 
 Los ciclos escolares se gestionan directamente en la base de datos (`school_cycles`). Por defecto el sistema incluye el ciclo **2026-2027** como activo.
@@ -376,6 +388,7 @@ php artisan test
 | **PWA (Progressive Web App)** | ✅ Operativo | manifest.json, Service Worker (Cache First/Network Only), vista offline, meta etiquetas Apple/Android, instalación como app standalone |
 | **Captura de Fotografía Infantil** | ✅ Operativo | Cámara + archivo tradicional, procesamiento 450×600px JPEG 80%, relación polimórfica fotos, integrado en fichas y editar de alumnos y personal |
 | **Credenciales, Constancias y Validación QR** | ✅ Operativo | Credencial CR80 alumno y personal con frente/reverso, constancia de estudios y laboral con firma/sello, vista pública `/validar/{token}`, QR incrustado en PDFs |
+| **Escáner QR y Modo Kiosco** | ⚠️ Parcial | Rutas, controlador, modelo, vista escáner, vista bitácora, menú, dashboard, Gate de autorización y modo kiosco implementados. Cámara pendiente de HTTPS activo (bloqueada en HTTP sobre IP de red local). |
 
 #### Observaciones Pendientes (Fase 4) — CORREGIDAS ✅
 1. **Escudo y datos en mismo nivel**: ✅ Corregido en credenciales y constancias (tabla con escudo y datos en celdas adyacentes, mismo nivel horizontal).
@@ -397,7 +410,7 @@ php artisan test
 
 | Módulo | Prioridad | Descripción |
 |--------|-----------|-------------|
-| **Escáner QR y Modo Kiosco** | Alta | Lectura de credenciales con cámara (`html5-qrcode`), registro de bitácora de lecturas, modo kiosco para pantalla fija (`?kiosco=1`). Botón en menú y dashboard. Roles con acceso a bitácora: Administrador, Director, Administrativos, Docentes. |
+| **Escáner QR y Modo Kiosco** | ✅ Implementado (parcial) | Rutas, controlador, modelo, vista escáner, vista bitácora, menú, dashboard y modo kiosco listos. Cámara pendiente de HTTPS activo (Fase 6 / Cloudflare). |
 | **Reportes académicos** | Alta | Generar reportes de promedios por grupo, grado, periodo o ciclo escolar en PDF/Excel. |
 | **Interfaz de Permisos de Alumnos** | Alta | Actualmente el enlace existe en el menú pero no funciona. Crear UI para gestionar permisos de salida/entrada de alumnos. |
 | **Interfaz de Permisos de Personal** | Alta | Actualmente el enlace existe en el menú pero no funciona. Crear UI para gestionar permisos de personal docente/administrativo. |
